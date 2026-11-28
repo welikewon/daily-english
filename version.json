@@ -1,19 +1,15 @@
 {
- "version": "2026.11.29-1",
+ "version": "2026.11.29-2",
  "date": "2026-11-29",
  "notes_ko": [
-  "1권(Day 1–30)이 교회판으로 새로 나왔어요: 배우는 사람 이름이 「지우」, 새 문장·새 소리로 바뀌었어요.",
-  "대화 말풍선이 작고 깔끔해졌어요. 「제 말이 아니에요」는 말풍선 아래 작은 버튼이에요.",
-  "문장 아래에 「💡 남편 이야기라면」 바꿔 말하기가 보여요.",
-  "지금 듣는 문장의 「지금」 표시가 글자를 가리지 않아요. Day 화면의 글자 크기 줄은 위쪽 「가 글자」 버튼으로 옮겼어요.",
-  "AI 대화·미션이 \"didn't / did not\" 같은 말을 같게 알아들어요."
+  "통역 대화가 아주 간단해졌어요: 버튼은 「🇰🇷 한국어로 말하기」와 「🇺🇸 Speak English」 두 개뿐이에요. 누르면 버튼이 빨갛게 깜빡이며 듣고, 다시 누르거나 잠깐 쉬면 번역해요.",
+  "듣는 동안 소리 막대가 목소리에 따라 움직이고, 5초 동안 아무 소리가 없으면 「소리가 안 들려요」라고 알려 줘요.",
+  "새 버전이 나오면 위쪽 「업데이트」 버튼이 빨갛게 깜빡여요. 최신이면 「✓ 최신」으로 보여요."
  ],
  "notes_en": [
-  "Book 1 (Day 1–30) is now the church edition: the learner is Jiwoo, with updated sentences and audio.",
-  "Chat bubbles are smaller and tidier; \"That's not what I said\" is a small button under the bubble.",
-  "A \"💡 if it's about your husband\" swap line under the sentences.",
-  "The \"now\" badge no longer covers text; text size is the header button.",
-  "AI talk and missions treat contractions like \"didn't\" = \"did not\" the same."
+  "The interpreter now has just two buttons; the pressed one blinks red while listening; tap again or pause to translate.",
+  "Level bars move with your voice; after 5 s of silence it tells you it heard nothing.",
+  "The Update button turns red when a new version exists and shows \"✓ Up to date\" otherwise."
  ],
  "pdf": {
   "pastors": {

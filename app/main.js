@@ -36,7 +36,7 @@ function download(n,cb,fresh){var d=day(n),u=urls(d),i=0,fail=0;if(!window.cache
 function remove(n){return window.caches?caches.delete(cname(n)):Promise.resolve(false);}
 function usage(el){if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){el.textContent='이 휴대폰에 저장한 양: 약 '+(e.usage/1e6).toFixed(1)+' MB';});}
 /* ---------- screens ---------- */
-function top(title,sub,back){return '<button class="fsback" data-big="0">가 보통 글씨로 · Normal text</button><header class="atop">'+(back?'<a class="aback" href="'+back[0]+'" aria-label="'+esc(back[1])+'">← '+esc(String(back[1]).split(' · ')[0])+'</a>':'')+'<div class="hbtn"><button class="hbig" data-bigtog aria-pressed="'+bigOn()+'" aria-label="'+'글자 크기 바꾸기 · Text size: '+(bigOn()?'지금 크게 · now big':'지금 보통 · now normal')+'">가 글자<small><span class="bn">보통</span><span class="bb">크게</span> · Text</small></button><button data-go="#/update">🔄 업데이트<small>Update</small></button><button data-go="#/settings">⚙ 설정<small>Settings</small></button></div><div class="k">웰컴 잉글리시 100</div><h1>'+esc(title)+'</h1>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</header>';}
+function top(title,sub,back){return '<button class="fsback" data-big="0">가 보통 글씨로 · Normal text</button><header class="atop">'+(back?'<a class="aback" href="'+back[0]+'" aria-label="'+esc(back[1])+'">← '+esc(String(back[1]).split(' · ')[0])+'</a>':'')+'<div class="hbtn"><button class="hbig" data-bigtog aria-pressed="'+bigOn()+'" aria-label="'+'글자 크기 바꾸기 · Text size: '+(bigOn()?'지금 크게 · now big':'지금 보통 · now normal')+'">가 글자<small><span class="bn">보통</span><span class="bb">크게</span> · Text</small></button><button data-go="#/update" class="hupd"><span class="u0">🔄 업데이트</span><span class="u1">🔴 새 버전</span><span class="u2">✓ 최신</span><small><span class="u0">Update</span><span class="u1">New · tap</span><span class="u2">Up to date</span></small></button><button data-go="#/settings">⚙ 설정<small>Settings</small></button></div><div class="k">웰컴 잉글리시 100</div><h1>'+esc(title)+'</h1>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</header>';}
 /* ---------- big text (persists) ---------- */
 function bigOn(){return localStorage.getItem('de100big')==='1';}
 document.documentElement.classList.toggle('bigtext',bigOn());
@@ -77,7 +77,7 @@ function remind(h){var ics=icsFor(h);window.__ics=ics;var a=document.createEleme
  localStorage.setItem('de100remind',String(h));$('#remst').textContent='달력 앱이 열리면 「추가」 또는 「저장」을 누르세요. 매일 '+(h===7?'아침 7시 · 7 AM':h===12?'낮 12시 · 12 PM':'저녁 9시 · 9 PM')+'에 알려 줘요.';
  if(standalone&&'Notification' in window&&navigator.serviceWorker){Notification.requestPermission().then(function(pm){if(pm!=='granted')return;navigator.serviceWorker.ready.then(function(reg){if(reg.periodicSync)reg.periodicSync.register('de100-daily',{minInterval:12*3600*1000}).then(function(){window.__psync=1;}).catch(function(){});});});}}
 /* ---------- 🔄 새 내용 받기 · Get updates (version.json on the site; one tap = new files + reload) ---------- */
-var APPV='2026.11.29-1';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
+var APPV='2026.11.29-2';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
 function vfetch(){return fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
 function vnotes(j){return '<div class="updn"><b>이번에 달라진 점 · What is new</b><ul>'+(j.notes_ko||[]).map(function(k,i){return '<li>'+esc(k)+'<br><span class="n2">'+esc((j.notes_en||[])[i]||'')+'</span></li>';}).join('')+'</ul></div>';}
 function doUpdate(st){st.innerHTML='<p>⏳ 새 내용을 받는 중… · Downloading…</p>';localStorage.setItem('de100redl','1');
@@ -111,11 +111,12 @@ var vLast=0;
 var vJ=null;
 function vbar(){if(!navigator.onLine||Date.now()-vLast<30000){if(vJ)showBar(vJ);return;}vLast=Date.now();
  vfetch().then(function(j){window.__vbarChecked=(window.__vbarChecked||0)+1;vJ=j;showBar(j);}).catch(function(){});}
-function showBar(j){var old=document.getElementById('updbar');
-  if(j.version===APPV||localStorage.getItem('de100vdis')===j.version||/^#\/tr/.test(location.hash)){if(old)old.remove();return;}if(old)return;
-  var b=document.createElement('div');b.id='updbar';b.innerHTML='<button class="ubgo">🔄 새 내용이 있어요 · Tap to update</button><button class="ubx" aria-label="닫기 · Close">✕</button>';document.body.insertBefore(b,document.body.firstChild);
-  b.querySelector('.ubx').onclick=function(){localStorage.setItem('de100vdis',j.version);b.remove();};
-  b.querySelector('.ubgo').onclick=function(){b.remove();if(document.getElementById('setc')&&(!location.hash||location.hash==='#/'))homeGo('#/update');else location.hash='#/update';};}
+function showBar(j){var o=document.getElementById('updbar');if(o)o.remove();   /* the red header button replaces the old yellow bar */
+  var nw=j.version!==APPV,h=document.documentElement;h.classList.toggle('vnew',nw);h.classList.toggle('vok',!nw);window.__vstate=nw?'new':'ok';if(nw)vbuzz(j.version);}
+/* one soft buzz per new version, on the next tap (browsers need a gesture); never in the interpreter */
+function vbuzz(v){if(localStorage.getItem('de100vbuzz')===v||vbuzz.on)return;vbuzz.on=1;var f=function(){if(/^#\/tr/.test(location.hash))return;document.removeEventListener('pointerdown',f,true);vbuzz.on=0;if(localStorage.getItem('de100vbuzz')===v)return;localStorage.setItem('de100vbuzz',v);
+  try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}try{var C=window.AudioContext||window.webkitAudioContext,c=new C(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type='sine';o.frequency.value=520;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.07,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+0.45);window.__vbuzzed=v;}catch(e){}};
+ document.addEventListener('pointerdown',f,true);}
 setTimeout(vbar,1200);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){vLast=0;vbar();}});
 window.addEventListener('hashchange',function(){if(/^#\/tr/.test(location.hash)){var o=document.getElementById('updbar');if(o)o.remove();}else if(vJ)showBar(vJ);});
