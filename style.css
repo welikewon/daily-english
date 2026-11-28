@@ -69,7 +69,9 @@ nav.bar{padding-left:104px!important}
 button.act{background:var(--m)!important;border-color:var(--m)!important;color:#fff!important;font-weight:800}
 button.act::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:6px;animation:pulse 1s infinite}
 .now{border-left:6px solid var(--m,#1F8A45)!important;background:#fffbea!important;border-radius:10px;position:relative}
-.now::after{content:'지금';position:absolute;top:4px;right:6px;background:var(--m,#1F8A45);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px}
+.now::after{content:'지금';position:absolute;top:-11px;right:12px;z-index:2;background:var(--m,#17803D);color:#fff;font-size:14px;line-height:20px;font-weight:800;border-radius:999px;padding:0 10px;box-shadow:0 0 0 2px #fff}
+.sent.now,.days a.now,.sait.now{margin-top:16px;overflow:visible}
+.sent.now,.sait.now{padding-top:14px!important}
 .ch.play{outline:3px solid var(--m,#7B4FC4);outline-offset:1px}
 
 /* 📚 shadow all (compact text so 4-6 sentences fit; 「가 큰 글씨」 restores the large size) */
@@ -81,10 +83,10 @@ button.act::before{content:'';display:inline-block;width:8px;height:8px;border-r
 .sait{padding:6px 8px;border-bottom:1px solid #eef1f6;line-height:1.4}.sait.now{outline:3px solid #1E63C6;border-radius:8px;background:#F3F8FF}
 .sal{font-size:13px;color:#8a8f9c;font-weight:700}.saen{font-size:20px;color:#1F3A5F;font-weight:700}.sako{font-size:16px;color:#333}.sa.noko .sako{visibility:hidden}
 .sab{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.sab button{min-height:48px;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid #b9c6dd;background:#F6F8FC}
-.sab button.act,.sago.act,.sax3.act{background:#E8590C;color:#fff}.sarep{font-size:17px;font-weight:800;color:#b45309;margin-top:4px}
+.sab button.act,.sago.act,.sax3.act{background:#C2410C;color:#fff}.sarep{font-size:17px;font-weight:800;color:#b45309;margin-top:4px}
 html.bigtext .saen{font-size:26px}html.bigtext .sako{font-size:20px}
 
-/* compact day page: English ~20px, Korean ~16px, line-height 1.4; 「가 큰 글씨 · Big text」 restores the large size */
+/* compact day page : English ~20px, Korean ~16px, line-height 1.4; 「가 큰 글씨 · Big text」 restores the large size */
 .sent{padding:6px 0;line-height:1.4}.ch{font-size:17px;padding:1px 6px}.ch small{font-size:14px}.ko{font-size:16px;line-height:1.4;margin-top:2px}.ko .n2{font-size:15px}.ctl button{min-height:48px;font-size:17px}
 html.bigtext .ch{font-size:20px;padding:2px 7px}html.bigtext .ch small{font-size:18px}html.bigtext .ko,html.bigtext .ko .n2{font-size:19px}
 a.sajump{display:inline-flex;align-items:center;min-height:56px;padding:0 12px;border-radius:12px;background:#EEF4FF;border:2px solid #C9D8F2;font-weight:800;text-decoration:none;color:#1F3A5F}

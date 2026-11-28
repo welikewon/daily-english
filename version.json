@@ -1,13 +1,19 @@
 {
- "version": "2026.11.28-9",
+ "version": "2026.11.29-1",
  "date": "2026-11-29",
  "notes_ko": [
-  "카톡 등으로 받은 주소(첫 화면)를 열면 바로 앱으로 들어가요. 맨 위에 「📱 앱으로 시작하기」 버튼도 있어요.",
-  "처음 들어온 분에게 「새 내용이 있어요」가 잘못 뜨던 문제를 고쳤어요."
+  "1권(Day 1–30)이 교회판으로 새로 나왔어요: 배우는 사람 이름이 「지우」, 새 문장·새 소리로 바뀌었어요.",
+  "대화 말풍선이 작고 깔끔해졌어요. 「제 말이 아니에요」는 말풍선 아래 작은 버튼이에요.",
+  "문장 아래에 「💡 남편 이야기라면」 바꿔 말하기가 보여요.",
+  "지금 듣는 문장의 「지금」 표시가 글자를 가리지 않아요. Day 화면의 글자 크기 줄은 위쪽 「가 글자」 버튼으로 옮겼어요.",
+  "AI 대화·미션이 \"didn't / did not\" 같은 말을 같게 알아들어요."
  ],
  "notes_en": [
-  "The shared link now opens the app; a big \"Open the app\" button is at the top of the old page.",
-  "Fixed the false \"new version\" notice for first-time visitors."
+  "Book 1 (Day 1–30) is now the church edition: the learner is Jiwoo, with updated sentences and audio.",
+  "Chat bubbles are smaller and tidier; \"That's not what I said\" is a small button under the bubble.",
+  "A \"💡 if it's about your husband\" swap line under the sentences.",
+  "The \"now\" badge no longer covers text; text size is the header button.",
+  "AI talk and missions treat contractions like \"didn't\" = \"did not\" the same."
  ],
  "pdf": {
   "pastors": {

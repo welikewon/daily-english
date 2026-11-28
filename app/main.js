@@ -77,7 +77,7 @@ function remind(h){var ics=icsFor(h);window.__ics=ics;var a=document.createEleme
  localStorage.setItem('de100remind',String(h));$('#remst').textContent='달력 앱이 열리면 「추가」 또는 「저장」을 누르세요. 매일 '+(h===7?'아침 7시 · 7 AM':h===12?'낮 12시 · 12 PM':'저녁 9시 · 9 PM')+'에 알려 줘요.';
  if(standalone&&'Notification' in window&&navigator.serviceWorker){Notification.requestPermission().then(function(pm){if(pm!=='granted')return;navigator.serviceWorker.ready.then(function(reg){if(reg.periodicSync)reg.periodicSync.register('de100-daily',{minInterval:12*3600*1000}).then(function(){window.__psync=1;}).catch(function(){});});});}}
 /* ---------- 🔄 새 내용 받기 · Get updates (version.json on the site; one tap = new files + reload) ---------- */
-var APPV='2026.11.28-9';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
+var APPV='2026.11.29-1';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
 function vfetch(){return fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
 function vnotes(j){return '<div class="updn"><b>이번에 달라진 점 · What is new</b><ul>'+(j.notes_ko||[]).map(function(k,i){return '<li>'+esc(k)+'<br><span class="n2">'+esc((j.notes_en||[])[i]||'')+'</span></li>';}).join('')+'</ul></div>';}
 function doUpdate(st){st.innerHTML='<p>⏳ 새 내용을 받는 중… · Downloading…</p>';localStorage.setItem('de100redl','1');
@@ -145,7 +145,7 @@ function home(){var p=prog(),t=todayDay(),td=day(t);
   (function nx(){if(i>=ids.length){$('#wkst').textContent='완료! '+ids.length+'일치를 받았어요.';b.disabled=false;usage($('#use'));home.refresh&&home.refresh();return;}
    var n=ids[i++];download(n,function(s){$('#wkst').textContent='Day '+n+' '+s;}).then(nx);})();};}
 function dayScreen(n){var d=day(n);if(!d){location.hash='#/';return;}
- var h=top('DAY '+n+' · '+d.title_ko,esc(d.title_en),['#/','오늘 · Today'])+bigBtn()+'<div id="dramaslot" class="dramaslot"></div>';setTimeout(function(){window.deDramaSlot&&window.deDramaSlot(n);},0);
+ var h=top('DAY '+n+' · '+d.title_ko,esc(d.title_en),['#/','오늘 · Today'])+'<div id="dramaslot" class="dramaslot"></div>';setTimeout(function(){window.deDramaSlot&&window.deDramaSlot(n);},0);
  h+='<div class="card ten"><b>🎧 오늘의 10분</b>'+(d.shadow_all&&d.shadow_all.length?'<button class="sajump2" id="sajump">📚 모든 예문 · All sentences<small>책의 모든 문장 + 더 말해 보기 · Every book sentence + more practice</small></button>':'')+'<div class="tenb">'+
   '<button class="big2 top2" data-trk="shadow">▶ 쉐도잉 · Shadowing</button><button class="big2 top2" data-trk="x3all">🔁 3번씩 듣기 · Listen 3 times</button><button class="big2" data-trk="dlg">💬 대화 듣기 · Dialogue</button><button class="big2" data-trk="quiz">🗣 말해 보기 퀴즈 · Speaking quiz</button><button class="big2" data-trk="all">🔁 전체 듣기 · Play all</button>'+
   '</div>'+
@@ -156,7 +156,7 @@ function dayScreen(n){var d=day(n);if(!d){location.hash='#/';return;}
  h+='<div class="card acts"><a class="go aigo" href="#/ai/'+n+'">AI와 대화 · Talk with AI</a>'+(window.deTR&&window.deTR.url()?'<a class="go trgo" href="#/tr/'+n+'">🗣 바로 통역 · Live interpreter</a>':'')+(d.talk?'<a class="go" id="talkgo" href="#/talk/'+n+'">🗣 대화 연습 · Talk practice</a>':'<span class="n2">🗣 대화 연습은 곧 열려요.</span>')+
   '<button id="stuckgo" class="help">🙋 막혔을 때 · When stuck</button></div>';
  h+='<h2>오늘의 문장 '+d.sentences.length+'</h2>'+d.sentences.map(function(s,i){var k='s'+('0'+(i+1)).slice(-2);
-  return '<div class="card sent" data-n="'+(i+1)+'"><div class="en big">'+(i+1)+'. '+esc(s.en)+'</div><div class="ko">'+esc(s.ko)+'</div>'+
+  return '<div class="card sent" data-n="'+(i+1)+'"><div class="en big">'+(i+1)+'. '+esc(s.en)+'</div><div class="ko">'+esc(s.ko)+'</div>'+(s.fs?'<div class="n2 fsw">💡 '+esc(s.fs)+'</div>':'')+
    (s.blocks.length?'<div class="chips">'+s.blocks.map(function(b){return '<span class="ch"><b>'+esc(b.en)+'</b><i>'+esc(b.ko)+'</i></span>';}).join('')+'</div>':'')+
    '<div class="sb"><button data-one="'+k+'">▶ 듣기 · Play</button><button data-one="'+k+'_slow" data-slow="1">🐢 천천히 · Slower</button>'+(d.a[k+'_x3']?'<button data-x3="'+k+'">🔁 3번 · 3 times</button>':'')+(d.a[k+'_chunks']?'<button data-ck="'+k+'">✂ 끊어 · In parts</button>':'')+'</div></div>';}).join('');
  if(window.shadowAll&&d.shadow_all&&d.shadow_all.length)h+='<div id="saroot"></div>';

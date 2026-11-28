@@ -8,7 +8,7 @@ var MODES={single:['#1F8A45','▶ 듣기 중'],slow:['#1F8A45','🐢 천천히 �
 var bar=document.createElement('div');bar.id='pbar';
 bar.innerHTML='<div class="pl"><span class="pd"></span><b id="plab"></b><span id="pprog"></span><div class="pg"><i id="pgf"></i></div></div><button type="button" id="pstop" aria-label="Stop all sound">■ 멈추기 · Stop</button>';
 document.body.appendChild(bar);
-if(!document.body.dataset.home){var bk=document.createElement('a');bk.id='pback';bk.href='index.html';bk.textContent='← 목록';document.body.appendChild(bk);}
+if(!document.body.dataset.home){var bk=document.createElement('a');bk.id='pback';bk.href='index.html';bk.textContent='← 목록 · List';document.body.appendChild(bk);}
 var plab=document.getElementById('plab'),pprog=document.getElementById('pprog'),pgf=document.getElementById('pgf');
 function clearMarks(){document.querySelectorAll('.now,.play,.act').forEach(function(x){x.classList.remove('now','play','act');x.style.removeProperty('--m');});}
 function stopAll(){var was=!!ST;if(ST&&('restoreNext' in ST))window.deNext=ST.restoreNext;ST=null;try{A.pause();}catch(e){}try{A.removeAttribute('src');A.load();}catch(e){}
@@ -67,7 +67,7 @@ document.addEventListener('click',function(e){
  if(b){var n=b.dataset.p,kind=b.dataset.kind||'single',card=b.closest('.sent,.snd-i,.try,.step,.vb,.flip')||null;
   if(b.classList.contains('act')){stopAll();return;}
   if(kind==='shadow'){var cs=[].slice.call(document.querySelectorAll('.sent[data-n]'));play(S('shadow'),{mode:'shadow',starts:(a.shadow||{}).starts,total:cs.length,btn:b,cards:cs});return;}
-  if(kind==='x3all'){var cs3=[].slice.call(document.querySelectorAll('.sent[data-n]'));play(S('x3all'),{mode:'x3all',label:'🔁 3번씩 듣기',starts:(a.x3all||{}).starts,total:cs3.length,btn:b,cards:cs3,keep:true,nextSeek:true});return;}
+  if(kind==='x3all'){var cs3=[].slice.call(document.querySelectorAll('.sent[data-n]'));play(S('x3all'),{mode:'x3all',label:'🔁 3번씩 듣기 · Listen 3 times',starts:(a.x3all||{}).starts,total:cs3.length,btn:b,cards:cs3,keep:true,nextSeek:true});return;}
   if(kind==='x3'){play(S(n+'_x3'),{mode:'x3',starts:(a[n+'_x3']||{}).starts,total:3,unit:'번',btn:b,cards:card?[card]:[]});return;}
   if(kind==='chunk'){var ch=card?[].slice.call(card.querySelectorAll('.ch')):[];var st=(a[n+'_chunks']||{}).starts||[];
    play(S(n+'_chunks'),{mode:'chunk',starts:st,total:st.length,btn:b,cards:[],chunks:ch});return;}

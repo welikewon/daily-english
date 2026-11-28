@@ -25,8 +25,9 @@ window.callScreen=function(V,n,free,back){stop();
   '<div id="chout" class="chout" hidden></div><button id="chold" class="go chold" hidden>🎤 누르고 말하기 · Hold to talk</button>'+
   '<div class="cbtns"><button id="cpause" class="big2">⏸ 잠깐 멈춤<small>Pause</small></button><button id="cend" class="big2 cendb">⏹ 끝내기<small>End</small></button></div></div></div>';
  var $=function(s){return V.querySelector(s);};window.deCallQuota($('#cq'));
- function bubble(me,txt){var d=document.createElement('div');d.className='cb '+(me?'me':'ai');d.innerHTML='<div class="who">'+(me?'나 · Me':'Jake')+'</div><div class="en"></div>'+(me?'<button class="cnot">제 말이 아니에요 · That\'s not what I said</button>':'');
-  if(me)d.querySelector('.cnot').onclick=function(){var w=prompt('뭐라고 말했나요? 영어로 써 주세요 · What did you say? Type it',d.querySelector('.en').textContent);if(!w||!w.trim()||!C||!C.started)return;w=w.trim();d.querySelector('.en').textContent=w;d.classList.add('fixed');C.lines[d.__i]=w;C.cur=null;C.me=null;C.sess.sendText('(Correction from the learner - what I actually said: "'+w+'". Reply to this instead.)');window.__callNot=(window.__callNot||0)+1;};d.querySelector('.en').textContent=txt||'';$('#clog').appendChild(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d;}
+ function bubble(me,txt){var g=document.createElement('div');g.className='cbg '+(me?'me':'ai');var d=document.createElement('div');d.className='cb '+(me?'me':'ai');d.innerHTML='<div class="en"></div>';g.appendChild(d);
+  if(me){[].forEach.call($('#clog').querySelectorAll('.cbg.me'),function(x){x.classList.add('old');});var nb=document.createElement('button');nb.className='cnot';nb.textContent='✎ 제 말이 아니에요';nb.setAttribute('aria-label','제 말이 아니에요 · That\'s not what I said');g.appendChild(nb);d.onclick=function(){g.classList.toggle('old');};}
+  if(me)g.querySelector('.cnot').onclick=function(){var w=prompt('뭐라고 말했나요? 영어로 써 주세요 · What did you say? Type it',d.querySelector('.en').textContent);if(!w||!w.trim()||!C||!C.started)return;w=w.trim();d.querySelector('.en').textContent=w;d.classList.add('fixed');C.lines[d.__i]=w;C.cur=null;C.me=null;C.sess.sendText('(Correction from the learner - what I actually said: "'+w+'". Reply to this instead.)');window.__callNot=(window.__callNot||0)+1;};d.querySelector('.en').textContent=txt||'';$('#clog').appendChild(g);g.scrollIntoView({block:'end',behavior:'smooth'});return d;}
  function status(t){var s=$('#cst2');if(s)s.textContent=t||'';}
  function fail(e){var err=e&&e.error;stop();$('#cdock').hidden=true;$('#cst').hidden=false;
   status(err==='daily'?'오늘 실시간 대화를 다 썼어요. 내일 다시 할 수 있어요. · You have used today\'s live talks; try again tomorrow.':err==='live_off'||err==='config'?'지금은 실시간 대화를 쓸 수 없어요. · Live talk is not available right now.':'연결이 안 됐어요. 인터넷을 확인하고 다시 눌러 주세요. · Could not connect; check the internet and try again.');window.__callFail=err||'x';window.deCallQuota($('#cq'));}
@@ -83,8 +84,8 @@ window.callScreen=function(V,n,free,back){stop();
  function neg(w){return w.some(function(x){return NEG.test(x);});}
  function tick(c,said){if(!c.mis.length)return;var w=norm(said),ai=c.ai.filter(Boolean),pw=norm(ai[ai.length-1]||'');c.mis.forEach(function(x,i){if(x.done)return;
   var keys=(x.keys&&x.keys.length?x.keys:(x.accept||[]).map(function(a){return norm(a);}));
-  var hs=' '+w.join(' ')+' ';   /* a key entry with spaces is a PHRASE: its words must come together, in order */
-  if(!keys.some(function(g){return g.length&&g.every(function(k){var p=norm(k).join(' ');return p&&hs.indexOf(' '+p+' ')>=0;});}))return;
+  /* the SAME key matcher as the talk pages (TK.keyHit: norm on keys and speech, digits -> words, phrase keys together) */
+  if(!(window.TK&&window.TK.keyHit?window.TK.keyHit(keys,said):(function(){var hs=' '+w.join(' ')+' ';return keys.some(function(g){return g.length&&g.every(function(k){var p=norm(k).join(' ');return p&&hs.indexOf(' '+p+' ')>=0;});});})()))return;
   var best=Math.max.apply(null,[0].concat((x.accept||[]).concat([x.say_en||'']).map(function(a){return sim(w,norm(a));})));
   if(pw.length&&sim(w,pw)>=best)return;
   if(x.say_en&&neg(w)!==neg(norm(x.say_en)))return;

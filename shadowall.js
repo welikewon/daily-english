@@ -5,7 +5,7 @@ window.shadowAll=function(root,day,opts){opts=opts||{};
  secs.sort(function(a,b){return (b.core?1:0)-(a.core?1:0);});   /* today's 12 first, then the book order */
  var ms=day.more_say&&day.more_say.groups||[],more=[];ms.forEach(function(g){(g.items||[]).forEach(function(x){more.push(x);});});
  if(more.length)secs.push({ko:'➕ 더 말해 보기',en:'More practice',items:more,more:true});
- var all=[];secs.forEach(function(s,si){s.items.forEach(function(x,i){if(x&&x.en)all.push({s:si,i:i,en:x.en,ko:x.ko||'',key:'sa_'+si+'_'+i});});});
+ var all=[];secs.forEach(function(s,si){s.items.forEach(function(x,i){if(x&&x.en)all.push({s:si,i:i,en:x.en,ko:x.ko||'',fs:x.fs||'',key:'sa_'+si+'_'+i});});});
  var nBook=all.filter(function(x){return !secs[x.s].more;}).length;
  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
  var h='<div class="sa"><div class="sahead"><b>📚 모든 예문 · All sentences ('+nBook+(more.length?' + '+more.length:'')+')</b>'+
@@ -14,7 +14,7 @@ window.shadowAll=function(root,day,opts){opts=opts||{};
   '<p class="sanote">책에 나온 순서대로 · In book order. 지금은 휴대폰 목소리로 읽어요 · Phone voice for now.</p></div>';
  secs.forEach(function(s,si){h+='<details class="sasec"'+(si===0?' open':'')+'><summary>'+(s.more?'':'📖 책 · Book: ')+esc(s.ko)+' · '+esc(s.en)+' <span class="n2">('+s.items.length+')</span></summary>'+
   '<button class="sax3" data-s="'+si+'">🔁 3번씩 · 3 times</button>'+
-  s.items.map(function(x,i){return '<div class="sait" data-k="sa_'+si+'_'+i+'"><div class="saen"><span class="sal">'+(i+1)+'</span> '+esc(x.en)+'</div><div class="sako">'+esc(x.ko||'')+'</div>'+
+  s.items.map(function(x,i){return '<div class="sait" data-k="sa_'+si+'_'+i+'"><div class="saen"><span class="sal">'+(i+1)+'</span> '+esc(x.en)+'</div><div class="sako">'+esc(x.ko||'')+'</div>'+(x.fs?'<div class="n2 fsw">💡 '+esc(x.fs)+'</div>':'')+
    '<div class="sab"><button data-a="p">▶ 듣기 · Play</button><button data-a="r">🗣 따라 말하기 · Repeat</button></div></div>';}).join('')+'</details>';});
  h+='</div>';root.innerHTML=h;
  var $=function(s){return root.querySelector(s);},$$=function(s){return [].slice.call(root.querySelectorAll(s));};

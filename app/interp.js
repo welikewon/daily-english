@@ -81,8 +81,8 @@ window.interpScreen=function(V,back,sub){if(sub==='prep')return prepScreen(V,bac
  function toast(t){status(t);clearTimeout(toast.t);toast.t=setTimeout(function(){status('');},4500);}
  /* ---------- chat ---------- */
  function bubble(l){var me=l.who==='me',toEn=l.from==='ko';
-  return '<div class="tb2 '+(me?'me':'pt')+(l.pending?' pend':'')+'" data-id="'+l.id+'"><div class="src">'+(toEn?'🇰🇷 ':'🇺🇸 ')+esc(l.src)+'</div><div class="out '+(toEn?'en':'ko')+'">'+esc(l.out||'…')+'</div>'+
-   (l.back?'<div class="back">↩ '+esc(L('상대에게 이렇게 전달돼요','They hear'))+': '+esc(l.back)+'</div>':'')+(l.pending?'<button class="retry">'+esc(L('🔁 다시 시도','Retry'))+'</button>':'')+
+  return '<div class="tbg '+(me?'me':'pt')+'" data-id="'+l.id+'"><div class="tb2 '+(me?'me':'pt')+(l.pending?' pend':'')+'" data-id="'+l.id+'"><div class="src">'+(toEn?'🇰🇷 ':'🇺🇸 ')+esc(l.src)+'</div><div class="out '+(toEn?'en':'ko')+'">'+esc(l.out||'…')+'</div>'+
+   (l.back?'<div class="back">↩ '+esc(L('상대에게 이렇게 전달돼요','They hear'))+': '+esc(l.back)+'</div>':'')+(l.pending?'<button class="retry">'+esc(L('🔁 다시 시도','Retry'))+'</button>':'')+'</div>'+
    (l.out&&!l.pending?'<div class="qa">'+(hasVoice(l.from)?'<button class="qsrc" aria-label="원문 듣기 · Play original"><span class="qi">🔊</span><span class="ql">원문</span></button>':'')+((AUD[l.id]&&AUD[l.id].length)||hasVoice(outLang(l))?'<button class="qplay" aria-label="듣기 · Play"><span class="qi">🔊</span><span class="ql">듣기</span></button>':'')+'<button class="qcopy" aria-label="복사 · Copy"><span class="qi">📋</span><span class="ql">복사</span></button></div>':'')+
    '<div class="tm">'+fmtDate(l.t)+(l.star?' ⭐':'')+'</div></div>';}
  function draw(keepScroll){var c=$('#trchat');c.innerHTML=cur.lines.length?cur.lines.map(bubble).join(''):'<p class="n2 trempty">'+esc(L('아래 버튼을 누르고 말하세요. 다 말하면 「다 했어요」를 누르세요.','Tap a button below and speak. Tap Done when you finish.'))+'</p>';
@@ -92,10 +92,10 @@ window.interpScreen=function(V,back,sub){if(sub==='prep')return prepScreen(V,bac
  function upd(){var sc=$('#trscroll'),nb=sc&&sc.scrollHeight-sc.scrollTop-sc.clientHeight<260;persist();draw(true);if(nb)toEnd();}
  /* bubble actions: tap = menu, long-press = menu with delete */
  var pressT=null;
- $('#trchat').addEventListener('click',function(e){var b=e.target.closest('.tb2');if(!b)return;var l=line(b.dataset.id);if(!l)return;if(e.target.closest('.retry')){retry(l);return;}
+ $('#trchat').addEventListener('click',function(e){var b=e.target.closest('.tbg');if(!b)return;[].forEach.call($('#trchat').querySelectorAll('.tbg.sel'),function(x){if(x!==b)x.classList.remove('sel');});b.classList.add('sel');var l=line(b.dataset.id);if(!l)return;if(e.target.closest('.retry')){retry(l);return;}
   if(e.target.closest('.qcopy')){copy(l.out,function(ok){toast(ok?L('📋 복사했어요. 카톡·왓츠앱에 붙여 넣으세요.','Copied. Paste it into your chat app.'):L('복사가 안 됐어요. 글을 길게 눌러 복사하세요.','Copy failed. Long-press the text to copy.'));});return;}
   if(e.target.closest('.qplay')){play(l);return;}if(e.target.closest('.qsrc')){say(l.src,l.from,srate());return;}menu(l);});
- $('#trchat').addEventListener('touchstart',function(e){var b=e.target.closest('.tb2');if(!b)return;pressT=setTimeout(function(){var l=line(b.dataset.id);if(l)menu(l,true);},650);},{passive:true});
+ $('#trchat').addEventListener('touchstart',function(e){var b=e.target.closest('.tbg');if(!b)return;pressT=setTimeout(function(){var l=line(b.dataset.id);if(l)menu(l,true);},650);},{passive:true});
  ['touchend','touchmove','touchcancel'].forEach(function(n){$('#trchat').addEventListener(n,function(){clearTimeout(pressT);},{passive:true});});
  function rescue(){var m=V.querySelector('#trov #trmore');if(m){m.hidden=true;$('#trwrap').appendChild(m);}}
  function fit(){var sc=$('#trscroll'),d=$('#trdock');if(!sc||!d||!document.body.contains(sc))return;window.scrollTo(0,0);var h=window.innerHeight-sc.getBoundingClientRect().top-d.offsetHeight-8;sc.style.height=Math.max(150,h)+'px';if(T)toEnd();}

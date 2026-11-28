@@ -7,7 +7,9 @@ var $=function(s,r){return (r||document).querySelector(s);},$$=function(s,r){ret
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 /* ---------- text matching ---------- */
-var CONTR={"i'm":"i am","you're":"you are","it's":"it is","we're":"we are","they're":"they are","he's":"he is","she's":"she is","isn't":"is not","aren't":"are not","what's":"what is","let's":"let us","that's":"that is","don't":"do not","can't":"can not","i'll":"i will"};
+var CONTR={"i'm":"i am","you're":"you are","it's":"it is","we're":"we are","they're":"they are","he's":"he is","she's":"she is","isn't":"is not","aren't":"are not","what's":"what is","let's":"let us","that's":"that is","don't":"do not","can't":"can not","i'll":"i will",
+ "doesn't":"does not","didn't":"did not","haven't":"have not","hasn't":"has not","hadn't":"had not","won't":"will not","wasn't":"was not","weren't":"were not","couldn't":"could not","wouldn't":"would not","shouldn't":"should not","mustn't":"must not","cannot":"can not",
+ "i've":"i have","you've":"you have","we've":"we have","they've":"they have","you'll":"you will","we'll":"we will","they'll":"they will","he'll":"he will","she'll":"she will","it'll":"it will","there's":"there is","here's":"here is","where's":"where is","who's":"who is","how's":"how is"};
 var ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),TENS='zero ten twenty thirty forty fifty sixty seventy eighty ninety'.split(' '),ORDW={one:'first',two:'second',three:'third',five:'fifth',eight:'eighth',nine:'ninth',twelve:'twelfth'};
 /* digits -> words the way speech recognition writes them (same rules as review/_도구/mission_gate.py digits_to_words): 15,000 -> fifteen thousand, 7:30 -> seven thirty, 7:05 -> seven oh five, 3rd -> third, 1985 -> nineteen eighty five, 2005 -> two thousand five */
 function numW(n){if(n<20)return ONES[n];if(n<100)return TENS[Math.floor(n/10)]+(n%10?' '+ONES[n%10]:'');
@@ -35,8 +37,10 @@ function colour(target,heard){var tw=String(target).split(/\s+/),h=norm(heard),u
   out.push('<span class="w '+cls+'">'+esc(w)+'</span>');});
  var tw0=fr||fy,tp=tw0?pronTip(tw0):null;window.__pronTip=tp&&tp.key;
  return {html:out.join(' ')+(tp?'<div class="ptip">💡 <b>'+esc(tw0.replace(/[^A-Za-z']/g,''))+'</b> — '+esc(tp.ko)+'</div>':''),score:(g+0.5*y)/Math.max(tw.length,1),tip:tp};}
+/* key sets: every key of one set heard; a key with spaces is a PHRASE (its words together, in order); keys and speech both go through norm() (digits -> words, contractions). Shared with call.js missions. */
+function keyHit(keys,heard){var h=' '+norm(heard).join(' ')+' ';return (keys||[]).some(function(k){return k&&k.length&&k.every(function(w){var p=norm(w).join(' ');return p&&h.indexOf(' '+p+' ')>=0;});});}
 function accepted(turn,heard,prev){var s=0;(turn.accept||[]).forEach(function(a){s=Math.max(s,sim(a,heard));});
- var h=' '+norm(heard).join(' ')+' ';var key=(turn.keys||[]).some(function(k){return k.every(function(w){return h.indexOf(' '+norm(w).join(' ')+' ')>=0;});});
+ var key=keyHit(turn.keys,heard);
  /* not accepted when the turn is at least as close to the partner's line as to every accept (echo/parroting; same rule as call.js missions) */
  /* no partner line on this turn: the partner's last line is the previous turn's reply (the model answer) - repeating it is not an answer */
   var pl=turn.partner_en||prev||'',echo=!!pl&&sim(pl,heard)>=s;
@@ -82,7 +86,7 @@ function recBox(native){var w=el('div','recbox'),b=el('button','rec','🎙 내 �
  p.onclick=function(){if(!url)return;dePlay(native,{label:'👂 원어민',onend:function(){dePlay(url,{label:'🗣 내 목소리'});}});};
  w.appendChild(b);w.appendChild(p);w.appendChild(n);return w;}
 
-return {pronTip:pronTip,SR:SR,$:$,$$:$$,el:el,esc:esc,d2w:d2w,norm:norm,lev:lev,sim:sim,colour:colour,accepted:accepted,talkBox:talkBox,recBox:recBox,abortAll:abortAll};
+return {pronTip:pronTip,SR:SR,$:$,$$:$$,el:el,esc:esc,d2w:d2w,norm:norm,keyHit:keyHit,lev:lev,sim:sim,colour:colour,accepted:accepted,talkBox:talkBox,recBox:recBox,abortAll:abortAll};
 })();
 window.initTalk=function(){
 var T=window.TALK,AU=T.audio_base,TA=T.talk_base;
