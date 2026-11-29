@@ -43,7 +43,7 @@ function render(V,D,I,back,mode){var sp=+(localStorage.getItem('de100dsp2')||0);
   play(L.a+SP[sp].k+'.mp3',function(ok){el.classList.remove('on');cb&&cb(ok);});}
  V.querySelector('.dlines').onclick=function(e){var b=e.target.closest('.dplay');if(b){line(+b.dataset.i);}};
  $('#dall').onclick=function(){var i=0;$('#dall').hidden=true;$('#dstop').hidden=false;stopQ=false;
-  (function nx(){if(stopQ||i>=D.lines.length){$('#dall').hidden=false;$('#dstop').hidden=true;window.__dramaAll=i;return;}var k=i++;line(k,function(){if(stopQ)return nx();setTimeout(nx,(D.lines[k].gap||600)*(sp===2?1.3:1));});})();};
+  (function nx(){if(stopQ||i>=D.lines.length){$('#dall').hidden=false;$('#dstop').hidden=true;window.__dramaAll=i;return;}var k=i++;line(k,function(){if(stopQ)return nx();setTimeout(nx,sp===0?(D.lines[k].gf||350):(D.lines[k].gap||600)*(sp===2?1.3:1));});})();};
  $('#dstop').onclick=function(){stop();$('#dall').hidden=false;$('#dstop').hidden=true;};
  /* 소리로 듣기: per line ① just listen (fast x2, no text) ② see the sounds ③ slowly + meaning ④ fast again + the words */
  function snd(i,st){var box=$('#dsnd');box.hidden=false;var L=D.lines[i];window.__sndStep=i+':'+st;

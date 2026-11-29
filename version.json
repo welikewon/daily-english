@@ -1,17 +1,15 @@
 {
- "version": "2026.11.29-3",
+ "version": "2026.11.29-4",
  "date": "2026-11-29",
  "notes_ko": [
-  "첫 화면과 Day 화면 맨 위에 「🎬 원어민 진짜 속도 드라마 · 들리나요?」 카드가 생겼어요. 글자 없이 미국 사람 실제 속도로 들어 보고, 「다시 천천히 · 소리로 풀어 보기」로 들어가요.",
-  "드라마 속도 버튼 순서: 「빠르게 (미국인 실제 대화)」 → 「보통」 → 「천천히」. 처음엔 빠르게로 들어요.",
-  "「👂 소리로 듣기」: 한 줄씩 ① 그냥 들어 보기 ② 들리는 소리 보기 (연음·탈락·축약…) ③ 천천히 + 영어 순서 뜻 ④ 다시 빠르게 + 문장.",
-  "드라마 목소리를 새로 녹음했어요: 미국 영어 목소리만, 배우는 사람(지우)은 늘 같은 목소리, 빠른 속도는 실제 대화처럼."
+  "드라마 「빠르게」가 훨씬 빨라지고 이어져요: 미국 사람이 실제로 말하는 속도로, 문장 사이 쉼도 짧아졌어요 (gonna·wanna·didja처럼 실제로 줄여 말하는 소리).",
+  "AI 대화·미션에서 마이크가 안 될 때 「⌨ 글자로 입력」으로 글자로 써서 대답할 수 있어요.",
+  "질문 문장은 \"Ya\" 대신 \"You\"로, Day 16의 'em은 them으로 다시 녹음했어요."
  ],
  "notes_en": [
-  "A real-speed drama card at the top of Home and each Day: listen with no text, then open it slowly, sound by sound.",
-  "Drama speed order: fast (real speed) first, then normal, then slow.",
-  "Sound listening, line by line, with named sound changes and English-order meaning chunks.",
-  "Dramas re-voiced: American voices only, one fixed learner voice, natural fast speech."
+  "Drama \"fast\" is now truly native speed: tighter pauses and real spoken reductions (gonna, wanna, didja).",
+  "Talk and missions: when the mic doesn't work, answer by typing with \"⌨ Type\".",
+  "Questions now say \"You\" (not \"Ya\"); Day 16 \"'em\" is now \"them\"."
  ],
  "pdf": {
   "pastors": {

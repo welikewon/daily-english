@@ -56,12 +56,18 @@ function talkBox(opts){ /* opts: {target, onDone(text)} -> element with big butt
  if(!SR){typ=el('input','typed');typ.placeholder='여기에 영어로 써도 돼요 (말하면서 써 보세요)';typ.setAttribute('autocapitalize','off');box.appendChild(typ);b.style.display='none';
   box.removeChild(done);var go=el('button','done','✔ 말했어요');go.style.display='inline-block';box.appendChild(go);go.onclick=function(){finish(typ.value||'');};}
  box.appendChild(said);box.appendChild(heard);
+ /* B1: typing fallback (mic blocked or misheard) -> same finish()/scoring path */
+ var kb=null;if(SR){kb=el('button','kbd','⌨ 글자로 입력 · Type');box.insertBefore(kb,said);kb.onclick=function(){if(REC){var r=REC;REC=null;try{r.abort();}catch(e){}barOff();}
+   b.style.display='none';done.style.display='none';kb.style.display='none';var t2=el('input','typed');t2.placeholder='영어로 써 보세요 · Type in English';t2.setAttribute('autocapitalize','off');t2.setAttribute('enterkeyhint','send');
+   var g2=el('button','done','✔ 보내기 · Send');g2.style.display='inline-block';box.insertBefore(t2,said);box.insertBefore(g2,said);try{t2.focus();}catch(e){}
+   var sub=function(){var v=t2.value.trim();if(!v)return;t2.remove();g2.remove();kb.style.display='';window.__typed=(window.__typed||0)+1;alts=[];finish(v);};g2.onclick=sub;t2.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();sub();}};};
+  if(opts.type)setTimeout(function(){kb.onclick();},0);}
  var text='',alts=[];
  function finish(t){REC=null;barOff();b.style.display=SR?'':'none';done.style.display='none';b.classList.remove('on');opts.onDone(t||'',alts);}
  b.onclick=function(){try{window.stopAll&&stopAll();}catch(e){}
   text='';alts=[];var r=new SR();REC=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
   r.onresult=function(ev){var f='',all=[];for(var i=0;i<ev.results.length;i++){f+=ev.results[i][0].transcript+' ';if(ev.results[i].isFinal){for(var k=0;k<ev.results[i].length;k++)all.push(ev.results[i][k].transcript);}}text=f.trim();alts=all;heard.textContent='들린 말: '+text;};
-  r.onerror=function(ev){heard.textContent=(ev.error==='not-allowed'||ev.error==='service-not-allowed')?'마이크 사용이 막혀 있어요. 아래 「말했어요」로 넘어가도 돼요. · The microphone is blocked. You can tap Skip below.':'잘 안 들렸어요. 다시 「말하기」를 눌러 보세요. · I could not hear you. Tap Speak again.';};
+  r.onerror=function(ev){heard.textContent=(ev.error==='not-allowed'||ev.error==='service-not-allowed')?'마이크 사용이 막혀 있어요. 「⌨ 글자로 입력」으로 써도 돼요. · The microphone is blocked. Tap Type to write it.':'잘 안 들렸어요. 다시 「말하기」를 눌러 보세요. · I could not hear you. Tap Speak again.';};
   r.onend=function(){if(REC===r)finish(best(text,alts));};
   try{r.start();}catch(e){heard.textContent='음성 인식을 시작하지 못했어요.';return;}
   barOn('🎤 듣고 있어요');b.style.display='none';done.style.display='inline-block';done.classList.add('on');heard.textContent='듣고 있어요… 말한 뒤 「다 말했어요」를 누르세요 · Listening… tap Done when finished.';};
@@ -219,7 +225,7 @@ window.__aiLive=function(){return !!(window.TALK_AI_URL!=null?window.TALK_AI_URL
   S.wd=setTimeout(function(){fin();},2000+t.length*95/u.rate);ss.speak(u);window.__aiSpoke=(window.__aiSpoke||0)+1;}
  /* listen: continuous recognition, our own end-of-speech timer (END_MS after the last words), max TURN_MS; Android repeats finals -> de-duplicate */
  function listen(){if(!S.on||S.paused||busy||S.speaking)return;
-  if(!SR){var tb=talkBox({target:'',onDone:function(h){tb.remove();send(h==null||h===''?'(silent)':h);}});$('#aibox').innerHTML='';$('#aibox').appendChild(tb);return;}
+  if(!SR||S.noMic||S.typeNext){var tb=talkBox({target:'',type:!!SR,onDone:function(h){tb.remove();S.typeNext=false;send(h==null||h===''?'(silent)':h);}});$('#aibox').innerHTML='';$('#aibox').appendChild(tb);return;}
   var r=new SR(),fins=[],interim='',alts=[],heardAny=false;S.rec=r;if(!S.t0)S.t0=Date.now();r.lang='en-US';r.interimResults=true;r.continuous=true;r.maxAlternatives=3;live('',true);
   function text(){return fins.join(' ').replace(/\s+/g,' ').trim();}
   function done(){if(S.rec!==r)return;var t=(text()+' '+(fins.length?'':interim)).trim();stopListen();if(!S.on||S.paused)return;
@@ -231,10 +237,11 @@ window.__aiLive=function(){return !!(window.TALK_AI_URL!=null?window.TALK_AI_URL
      alts=[];for(var k=1;k<res.length;k++)if(res[k].transcript)alts.push(res[k].transcript.trim());}
     else interim+=x+' ';}
    live((text()+' '+interim).trim(),true);clearTimeout(S.endT);S.endT=setTimeout(done,END_MS);};
-  r.onerror=function(ev){if(ev&&(ev.error==='not-allowed'||ev.error==='service-not-allowed')){stopListen();$('#ainote').textContent='마이크 사용이 막혀 있어요. 주소창 옆 🔒 → 마이크 허용을 눌러 주세요. · The microphone is blocked: tap 🔒 next to the address and allow the microphone.';S.on=false;$('#aictl').hidden=true;$('#aistart').hidden=false;}};
+  r.onerror=function(ev){if(ev&&(ev.error==='not-allowed'||ev.error==='service-not-allowed')){stopListen();$('#ainote').textContent='마이크 사용이 막혀 있어요. 글자로 입력해서 이어 갈 수 있어요 (🔒 → 마이크 허용하면 다시 말할 수 있어요). · Microphone blocked: type your answers, or allow the mic via 🔒.';S.noMic=true;setTimeout(listen,50);}};
   r.onend=function(){if(S.rec!==r)return;if(heardAny&&(text()||interim)){done();return;}S.rec=null;live('',false);if(!S.on||S.paused)return;
    if(Date.now()-S.t0>=NOSPEECH_MS){S.t0=0;send('(silent)');return;}setTimeout(listen,250);};   /* no-speech / aborted: start again */
   S.maxT=setTimeout(done,TURN_MS);
+  var ctl=$('#aictl');if(ctl&&!ctl.querySelector('.kbd')){var kb2=el('button','kbd','⌨ 글자로 입력 · Type');ctl.appendChild(kb2);kb2.onclick=function(){S.typeNext=true;stopListen();setTimeout(listen,30);};}
   try{r.start();window.__aiListens=(window.__aiListens||0)+1;}catch(e){S.rec=null;setTimeout(listen,400);}}
  function bubble(me,html){var c=el('div','card ln'+(me?' mine':''),html);log.appendChild(c);try{c.scrollIntoView({block:'nearest'});}catch(e){}return c;}
  function fallback(msg){S.on=false;stopListen();if(window.speechSynthesis)speechSynthesis.cancel();$('#aictl').hidden=true;$('#ainote').textContent=msg;window.__aiFallback=(window.__aiFallback||0)+1;
