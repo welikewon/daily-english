@@ -77,7 +77,7 @@ function remind(h){var ics=icsFor(h);window.__ics=ics;var a=document.createEleme
  localStorage.setItem('de100remind',String(h));$('#remst').textContent='달력 앱이 열리면 「추가」 또는 「저장」을 누르세요. 매일 '+(h===7?'아침 7시 · 7 AM':h===12?'낮 12시 · 12 PM':'저녁 9시 · 9 PM')+'에 알려 줘요.';
  if(standalone&&'Notification' in window&&navigator.serviceWorker){Notification.requestPermission().then(function(pm){if(pm!=='granted')return;navigator.serviceWorker.ready.then(function(reg){if(reg.periodicSync)reg.periodicSync.register('de100-daily',{minInterval:12*3600*1000}).then(function(){window.__psync=1;}).catch(function(){});});});}}
 /* ---------- 🔄 새 내용 받기 · Get updates (version.json on the site; one tap = new files + reload) ---------- */
-var APPV='2026.11.29-2';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
+var APPV='2026.11.29-3';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
 function vfetch(){return fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
 function vnotes(j){return '<div class="updn"><b>이번에 달라진 점 · What is new</b><ul>'+(j.notes_ko||[]).map(function(k,i){return '<li>'+esc(k)+'<br><span class="n2">'+esc((j.notes_en||[])[i]||'')+'</span></li>';}).join('')+'</ul></div>';}
 function doUpdate(st){st.innerHTML='<p>⏳ 새 내용을 받는 중… · Downloading…</p>';localStorage.setItem('de100redl','1');
@@ -123,7 +123,7 @@ window.addEventListener('hashchange',function(){if(/^#\/tr/.test(location.hash))
 /* after an update: refresh the days already downloaded, quietly */
 if(localStorage.getItem('de100redl')==='1'){localStorage.removeItem('de100redl');window.__redl=0;setTimeout(function(){if(!window.caches)return;caches.keys().then(function(ks){ks.filter(function(k){return /^de100-day-\d{3}$/.test(k);}).forEach(function(k){var n=+k.slice(-3);if(day(n))download(n,null,true).then(function(){window.__redl++;});});});},1500);window.__updated=APPV;}
 function home(){var p=prog(),t=todayDay(),td=day(t);
- var h=top('오늘의 영어','<div class="streak">'+streak()+'</div>');
+ var h=top('오늘의 영어','<div class="streak">'+streak()+'</div>')+'<div id="dramahero" class="dramaslot"></div>';setTimeout(function(){window.deDramaSlot&&window.deDramaSlot(t,'dramahero');},0);
  if(window.callScreen&&window.deTR&&window.deTR.url())h+='<div class="callhero"><a class="callmain" href="#/call/'+t+'"><b>🎙 AI와 실시간 영어 대화</b><span>Talk with AI in real time · DAY '+t+' '+esc(td.title_ko)+'</span><em id="hcq">무료 · 가입 없음 · 결제 없음</em></a><a class="callfree" href="#/call/free">💬 아무 주제로 대화 · Any topic</a></div>';
  if(window.deTR&&window.deTR.url())h+='<a class="trtop" href="#/tr">🗣 바로 통역 · Live interpreter<span>한국어 ↔ English · 누르고 바로 말하세요 · Tap and speak</span></a>';
  var rv=localStorage.getItem('de100revskip')===today()?[]:reviewItems();window.__revN=rv.length;
@@ -279,7 +279,7 @@ function privNote(h){if(!((h[0]==='talk'&&h[1])||h[0]==='tr'||(h[0]==='call'&&h[
  if(localStorage.getItem('de100priv')!=='1'&&!document.querySelector('.privov'))privShow();},50);}
 function route(){try{stopAll();}catch(e){}try{window.deCallStop&&window.deCallStop();}catch(e){}try{window.deDramaStop&&window.deDramaStop();}catch(e){}stopRec();window.deNext=null;var h=location.hash.replace(/^#\/?/,'').split('/');
  if(aiRoute(h)&&!ageOK()){if(ageNo()){location.replace('#/');setTimeout(ageNoNote,100);return;}var back=h[0]==='tr'?'#/':(h[1]?'#/day/'+h[1]:'#/');home();ageGate(function(){route();},function(){location.replace(back);});return;}
- if(h[0]==='day'&&h[1])dayScreen(+h[1]);else if(h[0]==='talk'&&h[1])talkScreen(+h[1],h[2]);else if(h[0]==='drama'&&h[1]&&window.dramaScreen)window.dramaScreen(V,+h[1],'#/day/'+h[1]);else if(h[0]==='call'&&h[1]&&window.callScreen)window.callScreen(V,h[1]==='free'?0:+h[1],h[1]==='free','#/'+(h[1]==='free'?'':'day/'+h[1]));else if(h[0]==='ai'&&h[1])aiScreen(+h[1]);else if(h[0]==='check'&&h[1])checkScreen(+h[1]);else if(h[0]==='ck'&&h[1])ckScreen(+h[1]);else if(h[0]==='install')install();else if(h[0]==='tr'&&window.interpScreen)window.interpScreen(V,h[1]==='prep'?'#/tr':h[1]?'#/day/'+h[1]:'#/',h[1]==='prep'?'prep':null);else home();privNote(h);
+ if(h[0]==='day'&&h[1])dayScreen(+h[1]);else if(h[0]==='talk'&&h[1])talkScreen(+h[1],h[2]);else if(h[0]==='drama'&&h[1]&&window.dramaScreen)window.dramaScreen(V,+h[1],'#/day/'+h[1],h[2]);else if(h[0]==='call'&&h[1]&&window.callScreen)window.callScreen(V,h[1]==='free'?0:+h[1],h[1]==='free','#/'+(h[1]==='free'?'':'day/'+h[1]));else if(h[0]==='ai'&&h[1])aiScreen(+h[1]);else if(h[0]==='check'&&h[1])checkScreen(+h[1]);else if(h[0]==='ck'&&h[1])ckScreen(+h[1]);else if(h[0]==='install')install();else if(h[0]==='tr'&&window.interpScreen)window.interpScreen(V,h[1]==='prep'?'#/tr':h[1]?'#/day/'+h[1]:'#/',h[1]==='prep'?'prep':null);else home();privNote(h);
  ibar();trfab(h[0]);
  window.scrollTo(0,0);window.__route=location.hash||'#/';}
 window.addEventListener('hashchange',route);route();

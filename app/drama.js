@@ -3,38 +3,62 @@
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 var IDX=null,idxP=null;
 function index(){if(!idxP)idxP=fetch('../drama/index.json').then(function(r){return r.ok?r.json():{days:[]};}).then(function(j){IDX=j;return j;},function(){IDX={days:[]};return IDX;});return idxP;}
-/* Day screen slot: a button only when this Day has a drama */
-window.deDramaSlot=function(n){var el=document.getElementById('dramaslot');if(!el)return;index().then(function(j){if(document.getElementById('dramaslot')!==el)return;
- if((j.days||[]).indexOf(n)<0)return;el.innerHTML='<a class="go dramago" href="#/drama/'+n+'">🎭 우리 드라마 · Our mini-drama<small>천천히 → 보통 → 드라마 속도로 들어요 · Slow → natural → drama speed</small></a>';});};
+/* hero card (top of home + each Day): real-speed lines with no text, then the way in (slow, sound by sound) */
+window.deDramaSlot=function(n,id){id=id||'dramaslot';var el=document.getElementById(id);if(!el)return;index().then(function(j){if(document.getElementById(id)!==el)return;
+ if((j.days||[]).indexOf(n)<0)return;
+ el.innerHTML='<div class="dhero"><div class="dhk">🎬 원어민 진짜 속도 드라마 · Real-speed drama</div><div class="dht">들리나요? <small>Can you catch it?</small></div>'+
+  '<p class="dhs">Day '+n+' · 글자 없이, 미국 사람이 실제로 말하는 속도로 들어 보세요. · No text, real American speed.</p>'+
+  '<button class="go dhplay">▶ 진짜 속도로 듣기 · Play</button>'+
+  '<div class="dhafter" hidden><p class="dhq">어땠어요? 이 속도가 들리면 미국 사람 말이 들려요. · This is the goal.</p><a class="go dhsnd" href="#/drama/'+n+'/sound">🐢 다시 천천히 · 소리로 풀어 보기<small>Slowly, sound by sound</small></a></div>'+
+  '<a class="dhall" href="#/drama/'+n+'">🎭 드라마 전체 보기 · Whole drama</a></div>';
+ var b=el.querySelector('.dhplay');b.onclick=function(){b.disabled=true;b.textContent='🔊 듣는 중… · Playing…';hero(n,function(D){b.disabled=false;b.textContent='🔁 한 번 더 · Again';var a=el.querySelector('.dhafter');if(D&&D.card&&D.card.s&&!a.querySelector('.dhc')){var p=document.createElement('p');p.className='dhc';p.textContent='🔈 '+D.card.s;a.insertBefore(p,a.firstChild.nextSibling);}a.hidden=false;window.__heroDone=n;});};});};
+function hero(n,cb){fetch('../drama/d'+('00'+n).slice(-3)+'.json').then(function(r){return r.json();}).then(function(D){var i=0,t0=Date.now();window.__heroLines=0;window.__heroSrc=[];
+ (function nx(){if(i>=D.lines.length||(i>0&&Date.now()-t0>=10000))return cb(D);var L=D.lines[i++];window.__heroSrc.push(L.a+'d.mp3');play(L.a+'d.mp3',function(){window.__heroLines=i;if(stopQ)return cb(D);setTimeout(nx,250);});})();},function(){cb();});}
 var A=null,stopQ=false;
 function stop(){stopQ=true;if(A){try{A.pause();}catch(e){}A=null;}V0&&V0.querySelectorAll('.dl.on').forEach(function(x){x.classList.remove('on');});}
 window.deDramaStop=stop;
 var V0=null;
 function play(src,cb){stopQ=false;try{window.stopAll&&window.stopAll();}catch(e){}if(A){try{A.pause();}catch(e){}}A=new Audio(src);A.onended=function(){cb&&cb(true);};A.onerror=function(){cb&&cb(false);};A.play().catch(function(){cb&&cb(false);});window.__dramaPlays=(window.__dramaPlays||0)+1;}
-var SP=[{k:'s',ko:'🐢 천천히',en:'Slow'},{k:'n',ko:'🙂 보통',en:'Natural'},{k:'d',ko:'🎬 드라마 속도',en:'Drama speed'}];
-window.dramaScreen=function(V,n,back){V0=V;stop();V.innerHTML='<p class="n2" style="padding:16px">불러오는 중… · Loading…</p>';
- Promise.all([index(),fetch('../drama/d'+('00'+n).slice(-3)+'.json').then(function(r){if(!r.ok)throw 0;return r.json();})]).then(function(r){render(V,r[1],r[0],back);},function(){location.replace(back);});};
-function render(V,D,I,back){var sp=+(localStorage.getItem('de100dsp')||0);if(!(sp>=0&&sp<3))sp=0;
+var SP=[{k:'d',ko:'🎬 빠르게',en:'미국인 실제 대화 · Real speed'},{k:'n',ko:'🙂 보통',en:'Natural'},{k:'s',ko:'🐢 천천히',en:'Slow'}];   /* owner order: fast (default) -> normal -> slow */
+window.dramaScreen=function(V,n,back,mode){V0=V;stop();V.innerHTML='<p class="n2" style="padding:16px">불러오는 중… · Loading…</p>';
+ Promise.all([index(),fetch('../drama/d'+('00'+n).slice(-3)+'.json').then(function(r){if(!r.ok)throw 0;return r.json();})]).then(function(r){render(V,r[1],r[0],back,mode);},function(){location.replace(back);});};
+function render(V,D,I,back,mode){var sp=+(localStorage.getItem('de100dsp2')||0);if(!(sp>=0&&sp<3))sp=0;
  var h='<header class="atop"><a class="aback" href="'+back+'">← Day '+D.day+'</a><div class="k">🎭 우리 드라마 · Our mini-drama</div><h1>'+esc(D.title_ko)+'</h1><div class="sub">'+esc(D.title_en)+'</div></header>'+
+  (D.card&&D.card.s?'<div class="card dtoday"><div class="dts">🔈 '+esc(D.card.s)+'</div>'+(D.card.o?'<div class="dto">🧩 '+esc(D.card.o)+'</div>':'')+'</div>':'')+'<div class="card dsnd" id="dsnd" hidden></div>'+
   '<div class="card"><p class="n2">'+esc(D.setting_ko)+'</p><p class="n2">등장: '+D.cast.map(function(c){return esc(c.name)+(c.me?' (나)':'');}).join(', ')+'</p>'+
   '<div class="dsp" role="group" aria-label="속도 · Speed">'+SP.map(function(s,i){return '<button data-sp="'+i+'"'+(i===sp?' class="on"':'')+'>'+s.ko+'<small>'+s.en+'</small></button>';}).join('')+'</div>'+
-  '<button id="dall" class="go">▶ 처음부터 듣기 · Play all</button><button id="dstop" class="big2" hidden>⏹ 멈춤 · Stop</button>'+
+  '<button id="dsbtn" class="go dsgo">👂 소리로 듣기 · 한 줄씩 풀어 보기<small>Sound listening, line by line</small></button><button id="dall" class="go">▶ 처음부터 듣기 · Play all</button><button id="dstop" class="big2" hidden>⏹ 멈춤 · Stop</button>'+
   '<p class="n2 dnote">🔈 '+esc(I.note_ko||'소리 흉내 (대략)')+' · 「들리는 소리 → 원래 문장」</p></div>'+
+  '<p class="n2 dcred">🎙 드라마 목소리: 합성 음성 Kokoro-82M (Apache-2.0, 미국 영어) · Synthetic voices: af_heart, af_bella, af_kore, af_nicole, af_sarah, af_aoede, af_nova, af_sky, am_michael, am_fenrir, am_puck</p>'+
   '<div class="card dlines">'+D.lines.map(function(L,i){return '<div class="dl'+(L.me?' me':'')+'" data-i="'+i+'"><div class="who">'+esc(L.who)+'</div>'+
    '<div class="en">'+esc(L.en)+'</div><div class="dh"><span class="hk">🔈 '+esc(L.hk)+'</span><div class="sp">'+esc(L.sp)+' → '+esc(L.en)+'</div>'+
    (L.red.length?'<div class="reds">'+L.red.map(function(x){return '<span class="red">'+esc(x.w)+' → <b>'+esc(x.h)+'</b> ('+esc(x.k)+')</span>';}).join('')+'</div>':'')+'</div>'+
    '<div class="ko n2">'+esc(L.ko)+'</div><button class="dplay" data-i="'+i+'" aria-label="듣기 · Play">▶</button></div>';}).join('')+'</div>'+
   (D.drill.length?'<div class="card ddrill"><h2>👂 들리는 대로 고르기 · What did they say?</h2><p class="n2">드라마 속도로 듣고 원래 문장을 골라요 · Listen at drama speed, pick the written words</p><div id="dq"></div></div>':'');
  V.innerHTML=h;var $=function(s){return V.querySelector(s);};
- function setSp(i){sp=i;localStorage.setItem('de100dsp',i);V.querySelectorAll('.dsp button').forEach(function(b){b.classList.toggle('on',+b.dataset.sp===i);});V.querySelector('.dlines').classList.toggle('drama',i===2);}
+ function setSp(i){sp=i;localStorage.setItem('de100dsp2',i);V.querySelectorAll('.dsp button').forEach(function(b){b.classList.toggle('on',+b.dataset.sp===i);});V.querySelector('.dlines').classList.toggle('drama',i===0);}
  setSp(sp);
  V.querySelector('.dsp').onclick=function(e){var b=e.target.closest('button');if(b)setSp(+b.dataset.sp);};
  function line(i,cb){var L=D.lines[i];V.querySelectorAll('.dl.on').forEach(function(x){x.classList.remove('on');});var el=V.querySelector('.dl[data-i="'+i+'"]');el.classList.add('on');el.scrollIntoView({block:'center',behavior:'smooth'});
   play(L.a+SP[sp].k+'.mp3',function(ok){el.classList.remove('on');cb&&cb(ok);});}
  V.querySelector('.dlines').onclick=function(e){var b=e.target.closest('.dplay');if(b){line(+b.dataset.i);}};
  $('#dall').onclick=function(){var i=0;$('#dall').hidden=true;$('#dstop').hidden=false;stopQ=false;
-  (function nx(){if(stopQ||i>=D.lines.length){$('#dall').hidden=false;$('#dstop').hidden=true;window.__dramaAll=i;return;}var k=i++;line(k,function(){if(stopQ)return nx();setTimeout(nx,(D.lines[k].gap||600)*(sp===0?1.3:1));});})();};
+  (function nx(){if(stopQ||i>=D.lines.length){$('#dall').hidden=false;$('#dstop').hidden=true;window.__dramaAll=i;return;}var k=i++;line(k,function(){if(stopQ)return nx();setTimeout(nx,(D.lines[k].gap||600)*(sp===2?1.3:1));});})();};
  $('#dstop').onclick=function(){stop();$('#dall').hidden=false;$('#dstop').hidden=true;};
+ /* 소리로 듣기: per line ① just listen (fast x2, no text) ② see the sounds ③ slowly + meaning ④ fast again + the words */
+ function snd(i,st){var box=$('#dsnd');box.hidden=false;var L=D.lines[i];window.__sndStep=i+':'+st;
+  if(!L){box.innerHTML='<p class="big">🎉 끝까지 들었어요! · Done!</p><button class="go" id="dsx">처음부터 다시 · Again</button>';$('#dsx').onclick=function(){snd(0,1);};return;}
+  var S={1:'① 그냥 들어 보기 · Just listen',2:'② 들리는 소리 보기 · See the sounds',3:'③ 천천히 듣기 · Slowly',4:'④ 다시 빠르게 + 문장 · Fast again + words'},body='';
+  if(st===1)body='<p class="dsq">👂 들리나요? · Can you catch it?</p><p class="n2">글자 없이 두 번 들어요 · Twice, no text</p>';
+  if(st>=2)body+='<div class="dshk">🔈 '+esc(L.hk)+'</div>'+((L.pts||[]).length?'<div class="spts">'+L.pts.map(function(x){return '<div class="spt"><b class="cat">'+esc(x.c)+'</b> '+esc(x.l)+(x.y?'<small>'+esc(x.y)+'</small>':'')+'</div>';}).join('')+'</div>':L.red.length?'<div class="reds">'+L.red.map(function(x){return '<span class="red">'+esc(x.w)+' → <b>'+esc(x.h)+'</b>'+(x.k?' ('+esc(x.k)+')':'')+'</span>';}).join('')+'</div>':'');
+  if(st>=3)body+=((L.ch||[]).length?'<div class="dch2" aria-label="영어 순서대로 · In English order">'+L.ch.map(function(c){return '<span class="chk"><b>'+esc(c.e)+'</b><small>'+esc(c.k)+'</small></span>';}).join('<span class="cha">→</span>')+'</div>':'')+'<div class="dsko n2">'+esc(L.kn||L.ko)+'</div>';
+  if(st>=4)body+='<div class="dsen">'+esc(L.en)+'</div>';
+  box.innerHTML='<div class="dsst">'+S[st]+'</div><div class="n2">'+(i+1)+' / '+D.lines.length+' · '+esc(L.who)+'</div>'+body+'<div class="dsrow"><button class="big2" id="dsre">🔁 다시 듣기 · Again</button><button class="go" id="dsnx">'+(st<4?'다음 단계 ▶ · Next step':'다음 줄 ▶ · Next line')+'</button></div>';
+  var k=st===3?'s':'d',tw=st===1;var go=function(){play(L.a+k+'.mp3',function(ok){if(tw&&ok){tw=false;setTimeout(go,500);}});};go();
+  $('#dsre').onclick=function(){tw=false;play(L.a+k+'.mp3');};$('#dsnx').onclick=function(){snd(st<4?i:i+1,st<4?st+1:1);};
+  box.scrollIntoView({block:'start'});}
+ $('#dsbtn').onclick=function(){snd(0,1);};
+ if(mode==='sound')snd(0,1);
  if(!D.drill.length)return;var qi=0,score=0;
  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
  function q(){var box=$('#dq');if(qi>=D.drill.length){box.innerHTML='<p class="big">🎉 '+score+' / '+D.drill.length+'</p><button class="big2" id="dqr">🔁 다시 하기 · Again</button>';$('#dqr').onclick=function(){qi=0;score=0;q();};window.__dramaScore=score;return;}

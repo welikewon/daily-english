@@ -380,3 +380,29 @@ html.vnew .hupd small{color:#fff!important}
 .trmic.dim,#view .trmic.dim{opacity:.35}
 #trlive.spin .lvh::before{content:'';display:inline-block;width:16px;height:16px;border:3px solid #C9CFD8;border-top-color:#17803D;border-radius:50%;animation:trsp .8s linear infinite;margin-right:8px;vertical-align:-2px}
 @keyframes trsp{to{transform:rotate(360deg)}}
+
+/* drama hero card: first thing on home + each Day (owner 2026-11-29) */
+.dhero{background:#14213D;color:#fff;border-radius:20px;padding:18px 16px 14px;margin:12px 0 14px;box-shadow:0 6px 18px rgba(20,33,61,.25)}
+.dhero .dhk{font-size:15px;font-weight:800;color:#FFD166;letter-spacing:.02em}
+.dhero .dht{font-size:30px;font-weight:900;line-height:1.2;margin:4px 0 6px}
+.dhero .dht small{font-size:16px;font-weight:700;color:#D6DEEB}
+.dhero .dhs,.dhero .dhq{font-size:16px;line-height:1.45;color:#E6ECF5;margin:0 0 10px}
+.dhero .go{display:block;width:100%;min-height:56px;font-size:19px;margin:8px 0 0}
+.dhero .dhsnd{background:#FFD166!important;color:#14213D!important;text-align:center}
+.dhero .dhsnd small{display:block;font-size:14px;font-weight:700}
+.dhero .dhall{display:block;text-align:center;color:#D6DEEB;font-size:16px;margin-top:12px;min-height:44px;line-height:44px}
+.dsnd .dsst{font-size:20px;font-weight:900;color:#14213D;margin-bottom:4px}
+.dsnd .dsq{font-size:24px;font-weight:900;margin:10px 0 4px}
+.dsnd .dshk{font-size:22px;font-weight:800;color:#9A3412;margin:10px 0 6px}
+.dsnd .dsen{font-size:22px;font-weight:800;margin:8px 0}
+.dsnd .dsrow{display:flex;gap:8px;margin-top:12px}.dsnd .dsrow button{flex:1}
+.dsgo small{display:block;font-size:14px}
+
+.dsnd .spts{margin:8px 0}.dsnd .spt{background:#FFF4E5;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:18px;font-weight:700}
+.dsnd .spt .cat{display:inline-block;background:#9A3412;color:#fff;border-radius:999px;padding:0 10px;font-size:15px;margin-right:4px}
+.dsnd .spt small{display:block;font-size:15px;font-weight:500;color:#5B6675;margin-top:2px}
+.dsnd .dch2{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0}
+.dsnd .chk{display:inline-flex;flex-direction:column;background:#EEF3FB;border-radius:10px;padding:4px 8px;font-size:18px}
+.dsnd .chk small{font-size:15px;color:#3D4A5C}.dsnd .cha{color:#5B6675}
+.dtoday .dts{font-size:18px;font-weight:800;color:#9A3412}.dtoday .dto{font-size:18px;font-weight:800;color:#14213D;margin-top:4px}
+.dhero .dhc{font-size:17px;font-weight:800;color:#FFD166;margin:0 0 6px}

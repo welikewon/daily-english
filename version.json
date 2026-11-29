@@ -1,15 +1,17 @@
 {
- "version": "2026.11.29-2",
+ "version": "2026.11.29-3",
  "date": "2026-11-29",
  "notes_ko": [
-  "통역 대화가 아주 간단해졌어요: 버튼은 「🇰🇷 한국어로 말하기」와 「🇺🇸 Speak English」 두 개뿐이에요. 누르면 버튼이 빨갛게 깜빡이며 듣고, 다시 누르거나 잠깐 쉬면 번역해요.",
-  "듣는 동안 소리 막대가 목소리에 따라 움직이고, 5초 동안 아무 소리가 없으면 「소리가 안 들려요」라고 알려 줘요.",
-  "새 버전이 나오면 위쪽 「업데이트」 버튼이 빨갛게 깜빡여요. 최신이면 「✓ 최신」으로 보여요."
+  "첫 화면과 Day 화면 맨 위에 「🎬 원어민 진짜 속도 드라마 · 들리나요?」 카드가 생겼어요. 글자 없이 미국 사람 실제 속도로 들어 보고, 「다시 천천히 · 소리로 풀어 보기」로 들어가요.",
+  "드라마 속도 버튼 순서: 「빠르게 (미국인 실제 대화)」 → 「보통」 → 「천천히」. 처음엔 빠르게로 들어요.",
+  "「👂 소리로 듣기」: 한 줄씩 ① 그냥 들어 보기 ② 들리는 소리 보기 (연음·탈락·축약…) ③ 천천히 + 영어 순서 뜻 ④ 다시 빠르게 + 문장.",
+  "드라마 목소리를 새로 녹음했어요: 미국 영어 목소리만, 배우는 사람(지우)은 늘 같은 목소리, 빠른 속도는 실제 대화처럼."
  ],
  "notes_en": [
-  "The interpreter now has just two buttons; the pressed one blinks red while listening; tap again or pause to translate.",
-  "Level bars move with your voice; after 5 s of silence it tells you it heard nothing.",
-  "The Update button turns red when a new version exists and shows \"✓ Up to date\" otherwise."
+  "A real-speed drama card at the top of Home and each Day: listen with no text, then open it slowly, sound by sound.",
+  "Drama speed order: fast (real speed) first, then normal, then slow.",
+  "Sound listening, line by line, with named sound changes and English-order meaning chunks.",
+  "Dramas re-voiced: American voices only, one fixed learner voice, natural fast speech."
  ],
  "pdf": {
   "pastors": {
