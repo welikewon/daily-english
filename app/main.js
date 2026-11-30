@@ -77,7 +77,7 @@ function remind(h){var ics=icsFor(h);window.__ics=ics;var a=document.createEleme
  localStorage.setItem('de100remind',String(h));$('#remst').textContent='달력 앱이 열리면 「추가」 또는 「저장」을 누르세요. 매일 '+(h===7?'아침 7시 · 7 AM':h===12?'낮 12시 · 12 PM':'저녁 9시 · 9 PM')+'에 알려 줘요.';
  if(standalone&&'Notification' in window&&navigator.serviceWorker){Notification.requestPermission().then(function(pm){if(pm!=='granted')return;navigator.serviceWorker.ready.then(function(reg){if(reg.periodicSync)reg.periodicSync.register('de100-daily',{minInterval:12*3600*1000}).then(function(){window.__psync=1;}).catch(function(){});});});}}
 /* ---------- 🔄 새 내용 받기 · Get updates (version.json on the site; one tap = new files + reload) ---------- */
-var APPV='2026.12.01-1';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
+var APPV='2026.12.01-2';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
 function vfetch(){return fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
 function vnotes(j){return '<div class="updn"><b>이번에 달라진 점 · What is new</b><ul>'+(j.notes_ko||[]).map(function(k,i){return '<li>'+esc(k)+'<br><span class="n2">'+esc((j.notes_en||[])[i]||'')+'</span></li>';}).join('')+'</ul></div>';}
 function doUpdate(st){st.innerHTML='<p>⏳ 새 내용을 받는 중… · Downloading…</p>';localStorage.setItem('de100redl','1');
@@ -145,8 +145,8 @@ function home(){var p=prog(),t=todayDay(),td=day(t);
  $('#week').onclick=function(){var b=this,ids=[];for(var k=0;k<7;k++)if(day(t+k))ids.push(t+k);b.disabled=true;var i=0;
   (function nx(){if(i>=ids.length){$('#wkst').textContent='완료! '+ids.length+'일치를 받았어요.';b.disabled=false;usage($('#use'));home.refresh&&home.refresh();return;}
    var n=ids[i++];download(n,function(s){$('#wkst').textContent='Day '+n+' '+s;}).then(nx);})();};}
-function lfOn(){return localStorage.getItem('de100lf')!=='0';}
-function lfBlank(en){en=String(en);var w=en.match(/[A-Za-z']+/g)||[],b='';w.forEach(function(x){if(x.length>=4&&x.toLowerCase()===x&&x.length>b.length)b=x;});if(!b)w.forEach(function(x){if(x.length>b.length)b=x;});var re=/[A-Za-z']+/g,m;while(b&&(m=re.exec(en))){if(m[0]===b)return en.slice(0,m.index)+'＿＿＿'+en.slice(m.index+b.length);}return en;}
+function lfOn(){try{return localStorage.getItem('de100lf')!=='0';}catch(e){return true;}}
+function lfBlank(en){en=String(en);var SW=/^(about|after|again|also|been|before|being|could|didn't|does|doesn't|don't|from|have|having|here|into|just|like|many|more|most|much|must|over|really|should|some|such|than|that|their|them|then|there|these|they|this|those|very|want|were|what|when|where|which|while|will|with|would|your|yours|you're|i'm|it's|that's|can't|won't|isn't|aren't)$/i,w=en.match(/[A-Za-z']+/g)||[],b='';w.forEach(function(x){if(x.length>=4&&x.indexOf("'")<0&&x.toLowerCase()===x&&!SW.test(x)&&x.length>b.length)b=x;});if(!b)w.forEach(function(x){if(x.length>=3&&x.indexOf("'")<0&&!SW.test(x)&&x.length>b.length)b=x;});if(!b)w.forEach(function(x){if(x.length>b.length)b=x;});var re=/[A-Za-z']+/g,m;while(b&&(m=re.exec(en))){if(m[0]===b)return en.slice(0,m.index)+'＿＿＿'+en.slice(m.index+b.length);}return en;}
 function dayScreen(n){var d=day(n);if(!d){location.hash='#/';return;}
  var h=top('DAY '+n+' · '+d.title_ko,esc(d.title_en),['#/','오늘 · Today'])+'<div id="dramaslot" class="dramaslot"></div>';setTimeout(function(){window.deDramaSlot&&window.deDramaSlot(n);},0);
  h+='<div class="card ten"><b>🎧 오늘의 10분</b>'+(d.shadow_all&&d.shadow_all.length?'<button class="sajump2" id="sajump">📚 모든 예문 · All sentences<small>책의 모든 문장 + 더 말해 보기 · Every book sentence + more practice</small></button>':'')+'<div class="tenb">'+
@@ -173,15 +173,16 @@ function dayScreen(n){var d=day(n);if(!d){location.hash='#/';return;}
  $$('[data-trk]').forEach(function(b){b.onclick=function(){if(b.classList.contains('act')){stopAll();return;}trk(b.dataset.trk,b);};});
  $$('[data-one]').forEach(function(b){b.onclick=function(){if(b.classList.contains('act')){stopAll();return;}dePlay(dir+b.dataset.one+'.mp3',{mode:b.dataset.slow?'slow':'single',btn:b,cards:[b.closest('.sent')],starts:[0]});markDay();};});
  $$('.lfshow').forEach(function(b){b.onclick=function(){b.closest('.sent').classList.remove('lf');};});
- var lt=$('#lftog');if(lt)lt.onchange=function(){localStorage.setItem('de100lf',lt.checked?'1':'0');$$('.sent').forEach(function(c){c.classList.toggle('lf',lt.checked);});};
+ var lt=$('#lftog');if(lt)lt.onchange=function(){try{localStorage.setItem('de100lf',lt.checked?'1':'0');}catch(e){}$$('.sent').forEach(function(c){c.classList.toggle('lf',lt.checked);});};
  /* 👂 listen first: 3 plays with no text (2nd shows the line with one word missing), then slow, then in parts, then the text */
  $$('[data-lf]').forEach(function(b){b.onclick=function(){if(b.classList.contains('act')){stopAll();return;}var k=b.dataset.lf,c=b.closest('.sent'),q=c.querySelector('.lfq'),st=c.querySelector('.lfst'),s=d.sentences[+c.dataset.n-1];c.classList.add('lf');
   var steps=[[k,'single','① 글자 없이 듣기 · Just listen (1/3)',0],[k,'single','② 빈칸에 들어갈 말은? · Catch the missing word (2/3)',1],[k,'single','③ 한 번 더 · Once more (3/3)',0],[k+'_slow','slow','④ 천천히 · Slowly',0]];
   if(d.a[k+'_chunks'])steps.push([k+'_chunks','chunk','⑤ 끊어서 · In parts',0]);
-  var i=0;function go(){if(i>=steps.length){q.hidden=true;st.textContent='✓ 이제 글자를 보세요 · Now read it';c.classList.remove('lf');window.__lfDone=(window.__lfDone||0)+1;return;}
+  var i=0;function reveal(t){q.hidden=true;st.textContent=t;c.classList.remove('lf');}
+  function go(){if(i>=steps.length){reveal('✓ 이제 글자를 보세요 · Now read it');window.__lfDone=(window.__lfDone||0)+1;return;}
    var x=steps[i++];st.hidden=false;st.textContent=x[2];q.hidden=!x[3];if(x[3])q.textContent=lfBlank(s.en);
    var o={mode:x[1],btn:b,cards:[c],starts:[0],onend:function(){setTimeout(go,400);}};if(x[1]==='chunk'){o.starts=d.a[k+'_chunks'];o.total=o.starts.length;o.chunks=$$('.ch',c);o.cards=[];}
-   window.__lfSteps=(window.__lfSteps||[]).concat([x[0]]);dePlay(dir+x[0]+'.mp3',o);}
+   window.__lfSteps=(window.__lfSteps||[]).concat([x[0]]);window.__playErr=null;dePlay(dir+x[0]+'.mp3',o);setTimeout(function(){if(window.__playErr&&!b.classList.contains('act')){reveal('⚠ 소리를 못 틀었어요. 글자로 보세요 · Could not play; here is the text');window.__lfErr=(window.__lfErr||0)+1;}},1500);}
   go();markDay();};});
  $$('[data-x3]').forEach(function(b){b.onclick=function(){if(b.classList.contains('act')){stopAll();return;}var k=b.dataset.x3;dePlay(dir+k+'_x3.mp3',{mode:'x3',starts:d.a[k+'_x3'],total:3,unit:'번',btn:b,cards:[b.closest('.sent')]});markDay();};});
  $$('[data-ck]').forEach(function(b){b.onclick=function(){if(b.classList.contains('act')){stopAll();return;}var k=b.dataset.ck,c=b.closest('.sent');dePlay(dir+k+'_chunks.mp3',{mode:'chunk',starts:d.a[k+'_chunks'],total:(d.a[k+'_chunks']||[]).length,btn:b,chunks:$$('.ch',c)});markDay();};});

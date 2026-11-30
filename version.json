@@ -1,15 +1,11 @@
 {
- "version": "2026.12.01-1",
+ "version": "2026.12.01-2",
  "date": "2026-12-01",
  "notes_ko": [
-  "오늘의 문장을 「👂 먼저 듣기」로 들어 보세요: 글자 없이 세 번 (두 번째는 한 단어가 빈칸), 천천히, 끊어서 들은 뒤에 글자가 보여요. 글자를 바로 보고 싶으면 「먼저 듣고 글자 보기」를 끄면 돼요.",
-  "드라마 「소리로 듣기」 첫 단계도 세 번 들어요 (두 번째는 한 단어가 빈칸).",
-  "통역의 🔊 표시가 두 번 나오던 것을 고쳤어요."
+  "「👂 먼저 듣기」의 빈칸이 뜻이 있는 단어(명사·동사·형용사)에 들어가요. 소리가 안 나오면 바로 글자를 보여 줘요."
  ],
  "notes_en": [
-  "Listen first: each Day sentence plays 3 times with no text (the 2nd with one word missing), then slowly, then in parts, and only then shows the text. Turn it off to see the text right away.",
-  "Drama sound listening: the first step now plays 3 times, the 2nd with one word missing.",
-  "The interpreter no longer shows the 🔊 icon twice."
+  "Listen first: the blank is now a meaning word; if the sound can't play, the text shows right away."
  ],
  "pdf": {
   "pastors": {
