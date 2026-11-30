@@ -218,6 +218,8 @@ h2.bookh{font-size:20px;line-height:1.35}
 /* brand line wraps left of the three header buttons */
 .atop:not(:has(.aback))>.k{padding-right:270px;white-space:normal;font-size:14px;line-height:1.25}
 .atop:has(.aback) .hbtn{gap:4px;right:6px}.atop:has(.aback) .hbtn button{min-width:56px;padding:2px 6px}
+.trsheet .scthumb{display:block;max-width:100%;max-height:150px;margin:0 auto 8px;border-radius:8px;border:1px solid #C9D8F2}
+.trv2 .trtools{flex-wrap:wrap}.trv2 .trtools .tb{flex:1 1 30%;white-space:normal}
 
 #stuck{position:fixed;inset:0;z-index:40;background:#F4F6FA;overflow:auto;padding:12px 12px 110px;font-size:18px}
 #stuck .shead{display:flex;justify-content:space-between;align-items:center;font-size:22px;position:sticky;top:-12px;background:#F4F6FA;padding:8px 0;z-index:1}
