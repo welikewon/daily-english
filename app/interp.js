@@ -56,7 +56,7 @@ var PB=[['👋 인사 · Greetings',[['우리 교회에 오신 것을 환영해�
 /* =================================================================== interpreter screen */
 window.interpScreen=function(V,back,sub){if(sub==='prep')return prepScreen(V,back);
  var U=aiUrl(),P=prefs(),flip=false;
- function L(ko,en){var m=String(ko).match(/^([^\w가-힣]+)\s*/),ic=m?m[1]:'';ko=String(ko).slice(m?m[0].length:0);return flip?ic+en+' · '+ko:ic+ko+' · '+en;}
+ function L(ko,en){var m=String(ko).match(/^([^\w가-힣]+)\s*/),ic=m?m[1]:'';ko=String(ko).slice(m?m[0].length:0);en=String(en);if(ic&&en.indexOf(ic.trim())===0)en=en.slice(ic.trim().length).replace(/^\s+/,'');return flip?ic+en+' · '+ko:ic+ko+' · '+en;}
  /* current conversation: latest one if used in the last 6 hours, else a new one */
  var all=talks(),cur=all[0]&&(Date.now()-all[0].updated<6*3600e3)&&all[0].lines.length?all[0]:null,resumed=!!cur;
  if(!cur)cur={id:uid(),title:'',created:Date.now(),updated:Date.now(),lines:[]};

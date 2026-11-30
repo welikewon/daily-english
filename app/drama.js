@@ -46,16 +46,17 @@ function render(V,D,I,back,mode){var sp=+(localStorage.getItem('de100dsp2')||0);
   (function nx(){if(stopQ||i>=D.lines.length){$('#dall').hidden=false;$('#dstop').hidden=true;window.__dramaAll=i;return;}var k=i++;line(k,function(){if(stopQ)return nx();setTimeout(nx,sp===0?(D.lines[k].gf||350):(D.lines[k].gap||600)*(sp===2?1.3:1));});})();};
  $('#dstop').onclick=function(){stop();$('#dall').hidden=false;$('#dstop').hidden=true;};
  /* 소리로 듣기: per line ① just listen (fast x2, no text) ② see the sounds ③ slowly + meaning ④ fast again + the words */
+ function lfBlank(en){en=String(en);var w=en.match(/[A-Za-z']+/g)||[],b='';w.forEach(function(x){if(x.length>=4&&x.toLowerCase()===x&&x.length>b.length)b=x;});if(!b)w.forEach(function(x){if(x.length>b.length)b=x;});var re=/[A-Za-z']+/g,m;while(b&&(m=re.exec(en))){if(m[0]===b)return en.slice(0,m.index)+'＿＿＿'+en.slice(m.index+b.length);}return en;}
  function snd(i,st){var box=$('#dsnd');box.hidden=false;var L=D.lines[i];window.__sndStep=i+':'+st;
   if(!L){box.innerHTML='<p class="big">🎉 끝까지 들었어요! · Done!</p><button class="go" id="dsx">처음부터 다시 · Again</button>';$('#dsx').onclick=function(){snd(0,1);};return;}
   var S={1:'① 그냥 들어 보기 · Just listen',2:'② 들리는 소리 보기 · See the sounds',3:'③ 천천히 듣기 · Slowly',4:'④ 다시 빠르게 + 문장 · Fast again + words'},body='';
-  if(st===1)body='<p class="dsq">👂 들리나요? · Can you catch it?</p><p class="n2">글자 없이 두 번 들어요 · Twice, no text</p>';
+  if(st===1)body='<p class="dsq">👂 들리나요? · Can you catch it?</p><p class="n2">글자 없이 세 번 들어요 (두 번째는 한 단어가 빈칸) · 3 times; the 2nd with one word missing</p><div class="dsq2" hidden></div>';
   if(st>=2)body+='<div class="dshk">🔈 '+esc(L.hk)+'</div>'+((L.pts||[]).length?'<div class="spts">'+L.pts.map(function(x){return '<div class="spt"><b class="cat">'+esc(x.c)+'</b> '+esc(x.l)+(x.y?'<small>'+esc(x.y)+'</small>':'')+'</div>';}).join('')+'</div>':L.red.length?'<div class="reds">'+L.red.map(function(x){return '<span class="red">'+esc(x.w)+' → <b>'+esc(x.h)+'</b>'+(x.k?' ('+esc(x.k)+')':'')+'</span>';}).join('')+'</div>':'');
   if(st>=3)body+=((L.ch||[]).length?'<div class="dch2" aria-label="영어 순서대로 · In English order">'+L.ch.map(function(c){return '<span class="chk"><b>'+esc(c.e)+'</b><small>'+esc(c.k)+'</small></span>';}).join('<span class="cha">→</span>')+'</div>':'')+'<div class="dsko n2">'+esc(L.kn||L.ko)+'</div>';
   if(st>=4)body+='<div class="dsen">'+esc(L.en)+'</div>';
   box.innerHTML='<div class="dsst">'+S[st]+'</div><div class="n2">'+(i+1)+' / '+D.lines.length+' · '+esc(L.who)+'</div>'+body+'<div class="dsrow"><button class="big2" id="dsre">🔁 다시 듣기 · Again</button><button class="go" id="dsnx">'+(st<4?'다음 단계 ▶ · Next step':'다음 줄 ▶ · Next line')+'</button></div>';
-  var k=st===3?'s':'d',tw=st===1;var go=function(){play(L.a+k+'.mp3',function(ok){if(tw&&ok){tw=false;setTimeout(go,500);}});};go();
-  $('#dsre').onclick=function(){tw=false;play(L.a+k+'.mp3');};$('#dsnx').onclick=function(){snd(st<4?i:i+1,st<4?st+1:1);};
+  var k=st===3?'s':'d',tw=st===1?2:0,q2=box.querySelector('.dsq2');var go=function(){play(L.a+k+'.mp3',function(ok){if(tw&&ok){tw--;if(q2){q2.hidden=tw!==1;if(tw===1)q2.textContent=lfBlank(L.en);}window.__sndPlays=(window.__sndPlays||0)+1;setTimeout(go,500);}});};go();
+  $('#dsre').onclick=function(){tw=0;if(q2)q2.hidden=true;play(L.a+k+'.mp3');};$('#dsnx').onclick=function(){snd(st<4?i:i+1,st<4?st+1:1);};
   box.scrollIntoView({block:'start'});}
  $('#dsbtn').onclick=function(){snd(0,1);};
  if(mode==='sound')snd(0,1);

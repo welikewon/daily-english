@@ -1,11 +1,15 @@
 {
- "version": "2026.11.30-4",
- "date": "2026-11-30",
+ "version": "2026.12.01-1",
+ "date": "2026-12-01",
  "notes_ko": [
-  "「📁 사진에서 읽기」 결과에서 사진 속 글자를 크게 보여 주고, 「📋 복사」와 「🔊 읽어 주기」로 바로 쓰고 들을 수 있어요 (영어는 미국 목소리, 한국어는 한국어 목소리)."
+  "오늘의 문장을 「👂 먼저 듣기」로 들어 보세요: 글자 없이 세 번 (두 번째는 한 단어가 빈칸), 천천히, 끊어서 들은 뒤에 글자가 보여요. 글자를 바로 보고 싶으면 「먼저 듣고 글자 보기」를 끄면 돼요.",
+  "드라마 「소리로 듣기」 첫 단계도 세 번 들어요 (두 번째는 한 단어가 빈칸).",
+  "통역의 🔊 표시가 두 번 나오던 것을 고쳤어요."
  ],
  "notes_en": [
-  "From photo: the text in the photo is shown big, with Copy and Read aloud (American voice for English, Korean voice for Korean)."
+  "Listen first: each Day sentence plays 3 times with no text (the 2nd with one word missing), then slowly, then in parts, and only then shows the text. Turn it off to see the text right away.",
+  "Drama sound listening: the first step now plays 3 times, the 2nd with one word missing.",
+  "The interpreter no longer shows the 🔊 icon twice."
  ],
  "pdf": {
   "pastors": {
