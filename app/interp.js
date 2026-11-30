@@ -219,26 +219,26 @@ window.interpScreen=function(V,back,sub){if(sub==='prep')return prepScreen(V,bac
   function scanAuto(){return ld('de100trp',{}).scanauto!==false;}
   /* iOS/Safari: speech must start inside a tap; speak an empty line now so the later automatic reading is allowed */
   function prime(){try{if(window.speechSynthesis&&scanAuto()){var u=new SpeechSynthesisUtterance('');u.volume=0;speechSynthesis.speak(u);window.__scanPrimed=(window.__scanPrimed||0)+1;}}catch(e){}}
-  function scanGate(go){prime();if(!U){toast(errMsg({error:'off'}));return;}
-   if(!adult()){if(window.ageGate)ageGate(function(){scanGate(go);});else toast(L('18세 이상만 쓸 수 있어요.','Adults (18+) only.'));return;}
-   if(!ld('de100scanok',false)){var o=ov('<b>'+esc(L('📷 글자 찍어 번역','Scan text'))+'</b><p class="scnote">사진 속 글자가 구글 AI로 보내져요. 개인정보(주민번호·통장 등)가 있는 사진은 찍지 마세요.</p><p class="n2">The text in the photo is sent to Google AI. Do not photograph personal data (ID numbers, bank details). Photos are not saved.</p><button data-a="ok" class="hot">'+esc(L('알겠어요','OK'))+'</button><button data-a="x">'+esc(L('닫기','Close'))+'</button>');
+  function scanGate(go,ph){prime();if(!U){toast(errMsg({error:'off'}));return;}
+   if(!adult()){if(window.ageGate)ageGate(function(){scanGate(go,ph);});else toast(L('18세 이상만 쓸 수 있어요.','Adults (18+) only.'));return;}
+   if(!ld('de100scanok',false)){var o=ov('<b>'+esc(ph?L('📁 사진에서 읽기','From photo'):L('📷 글자 찍어 번역','Scan text'))+'</b><p class="scnote">사진 속 글자가 구글 AI로 보내져요. 개인정보(주민번호·통장 등)가 있는 사진은 '+(ph?'고르지':'찍지')+' 마세요.</p><p class="n2">The text in the photo is sent to Google AI. Do not '+(ph?'choose photos with':'photograph')+' personal data (ID numbers, bank details). Photos are not saved.</p><button data-a="ok" class="hot">'+esc(L('알겠어요','OK'))+'</button><button data-a="x">'+esc(L('닫기','Close'))+'</button>');
     o.querySelector('.trsheet').onclick=function(e){var b=e.target.closest('[data-a]');if(!b)return;closeOv();if(b.dataset.a==='ok'){prime();sv('de100scanok',true);go();}};return;}
    go();}
   $('#trscan').onclick=function(){scanGate(function(){$('#trscanf').click();});};
   /* 📁 from photo: gallery on phones, file dialog on PCs; also paste (Ctrl+V) or drop an image here. Same /scan call, nothing kept */
-  $('#trphoto').onclick=function(){scanGate(function(){$('#trphotof').click();});};
-  function scanFile(f,src){if(!f)return;if(f.type&&!/^image\//.test(f.type)){toast(L('사진 파일만 읽을 수 있어요.','Please choose a photo.'));return;}status(L('📷 글자를 읽는 중…','Reading the text…'));
+  $('#trphoto').onclick=function(){scanGate(function(){$('#trphotof').click();},1);};
+  function scanFile(f,src){if(!f)return;if(f.type&&!/^image\//.test(f.type)){toast(L('사진 파일만 읽을 수 있어요.','Please choose a photo.'));return;}status(src==='photo'?L('📁 글자를 읽는 중…','Reading the text…'):L('📷 글자를 읽는 중…','Reading the text…'));
    shrink(f,function(b64){if(!b64){status('');toast(L('사진을 열 수 없어요.','Could not open the photo.'));return;}window.__scanKB=Math.round(b64.length*0.75/1024);
     post('/scan',{image:b64,mime:'image/jpeg'},25000).then(function(j){status('');scanShow(j,src,b64);},function(e){status('');toast(scanErr(e));});});}
   $('#trscanf').onchange=function(){var f=this.files&&this.files[0];this.value='';scanFile(f,'cam');};
   $('#trphotof').onchange=function(){var f=this.files&&this.files[0];this.value='';scanFile(f,'photo');};
-  window.__trPhotoIn=function(f){scanGate(function(){scanFile(f,'photo');});};
+  window.__trPhotoIn=function(f){scanGate(function(){scanFile(f,'photo');},1);};
   if(!window.__trDropOn){window.__trDropOn=1;var here=function(){var b=document.getElementById('trphoto');return !!(b&&window.__trPhotoIn);},isF=function(d){return d&&[].indexOf.call(d.types||[],'Files')>=0;};
    document.addEventListener('paste',function(e){if(!here())return;var it=[].slice.call((e.clipboardData&&e.clipboardData.items)||[]).filter(function(i){return i.kind==='file'&&/^image\//.test(i.type);})[0];if(!it)return;e.preventDefault();window.__trPhotoIn(it.getAsFile());});
    document.addEventListener('dragover',function(e){if(here()&&isF(e.dataTransfer))e.preventDefault();});
    document.addEventListener('drop',function(e){if(!here()||!isF(e.dataTransfer))return;var f=e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;e.preventDefault();window.__trPhotoIn(f);});}
   function scanShow(j,src,b64){var ph=src==='photo';window.__scanShown=j;if(!j||!j.text){toast(ph?L('글자를 찾지 못했어요. 다른 사진을 골라 주세요.','No text found. Please choose another photo.'):L('사진에서 글자를 찾지 못했어요.','No text found in the photo.'));return;}var to=j.from==='ko'?'en':'ko',br=function(t){return esc(t).replace(/\n/g,'<br>');};
-   var o=ov((ph&&b64?'<img class="scthumb" alt="" src="data:image/jpeg;base64,'+b64+'">':'')+'<b>'+esc(ph?L('📁 사진 속 글자','Text in the photo'):L('📷 찍은 글자','Scanned text'))+'</b><div class="scsrc">'+br(j.text)+'</div><div class="qa">'+(hasVoice(j.from)?'<button data-a="ps">🔊 '+esc(L('듣기','Play'))+'</button>':'')+'<button data-a="cs">📋 '+esc(L('복사','Copy'))+'</button></div>'+
+   var o=ov((ph&&b64?'<img class="scthumb" alt="" src="data:image/jpeg;base64,'+b64+'">':'')+'<b>'+esc(ph?L('📁 사진 속 글자','Text in the photo'):L('📷 찍은 글자','Scanned text'))+'</b><div class="scsrc'+(ph?' scread':'')+'">'+br(j.text)+'</div><div class="qa'+(ph?' scqa':'')+'">'+(hasVoice(j.from)?'<button data-a="ps">🔊 '+esc(ph?L('읽어 주기','Read aloud'):L('듣기','Play'))+'</button>':'')+'<button data-a="cs">📋 '+esc(L('복사','Copy'))+'</button></div>'+
     '<b>'+esc(L('번역','Translation'))+'</b><div class="scout '+to+'">'+br(j.translation)+'</div><div class="qa">'+(hasVoice(to)?'<button data-a="po">🔊 '+esc(L('듣기','Play'))+'</button>':'')+'<button data-a="co">📋 '+esc(L('복사','Copy'))+'</button></div>'+
     '<button data-a="big" class="big2 scbig" hidden>🔊 '+esc(L('들려주기','Play it'))+'</button><button data-a="stop" class="scstop" hidden>⏹ '+esc(L('멈추기','Stop'))+'</button>'+
     '<button data-a="auto" class="scauto"></button><button data-a="x">'+esc(L('닫기','Close'))+'</button>');
