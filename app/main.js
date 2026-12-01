@@ -77,7 +77,7 @@ function remind(h){var ics=icsFor(h);window.__ics=ics;var a=document.createEleme
  localStorage.setItem('de100remind',String(h));$('#remst').textContent='달력 앱이 열리면 「추가」 또는 「저장」을 누르세요. 매일 '+(h===7?'아침 7시 · 7 AM':h===12?'낮 12시 · 12 PM':'저녁 9시 · 9 PM')+'에 알려 줘요.';
  if(standalone&&'Notification' in window&&navigator.serviceWorker){Notification.requestPermission().then(function(pm){if(pm!=='granted')return;navigator.serviceWorker.ready.then(function(reg){if(reg.periodicSync)reg.periodicSync.register('de100-daily',{minInterval:12*3600*1000}).then(function(){window.__psync=1;}).catch(function(){});});});}}
 /* ---------- 🔄 새 내용 받기 · Get updates (version.json on the site; one tap = new files + reload) ---------- */
-var APPV='2026.12.01-2';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
+var APPV='2026.12.01-3';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
 function vfetch(){return fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
 function vnotes(j){return '<div class="updn"><b>이번에 달라진 점 · What is new</b><ul>'+(j.notes_ko||[]).map(function(k,i){return '<li>'+esc(k)+'<br><span class="n2">'+esc((j.notes_en||[])[i]||'')+'</span></li>';}).join('')+'</ul></div>';}
 function doUpdate(st){st.innerHTML='<p>⏳ 새 내용을 받는 중… · Downloading…</p>';localStorage.setItem('de100redl','1');
@@ -182,7 +182,9 @@ function dayScreen(n){var d=day(n);if(!d){location.hash='#/';return;}
   function go(){if(i>=steps.length){reveal('✓ 이제 글자를 보세요 · Now read it');window.__lfDone=(window.__lfDone||0)+1;return;}
    var x=steps[i++];st.hidden=false;st.textContent=x[2];q.hidden=!x[3];if(x[3])q.textContent=lfBlank(s.en);
    var o={mode:x[1],btn:b,cards:[c],starts:[0],onend:function(){setTimeout(go,400);}};if(x[1]==='chunk'){o.starts=d.a[k+'_chunks'];o.total=o.starts.length;o.chunks=$$('.ch',c);o.cards=[];}
-   window.__lfSteps=(window.__lfSteps||[]).concat([x[0]]);window.__playErr=null;dePlay(dir+x[0]+'.mp3',o);setTimeout(function(){if(window.__playErr&&!b.classList.contains('act')){reveal('⚠ 소리를 못 틀었어요. 글자로 보세요 · Could not play; here is the text');window.__lfErr=(window.__lfErr||0)+1;}},1500);}
+   window.__lfSteps=(window.__lfSteps||[]).concat([x[0]]);window.__playErr=null;dePlay(dir+x[0]+'.mp3',o);
+   /* the player sets __playErr on a failed start AND on a later media 'error' (then stops); watch for it for the whole clip */
+   var iv=setInterval(function(){if(window.__playErr){clearInterval(iv);if(!b.classList.contains('act')){reveal('⚠ 소리를 못 틀었어요. 글자로 보세요 · Could not play; here is the text');window.__lfErr=(window.__lfErr||0)+1;}}else if(!b.classList.contains('act'))clearInterval(iv);},400);}
   go();markDay();};});
  $$('[data-x3]').forEach(function(b){b.onclick=function(){if(b.classList.contains('act')){stopAll();return;}var k=b.dataset.x3;dePlay(dir+k+'_x3.mp3',{mode:'x3',starts:d.a[k+'_x3'],total:3,unit:'번',btn:b,cards:[b.closest('.sent')]});markDay();};});
  $$('[data-ck]').forEach(function(b){b.onclick=function(){if(b.classList.contains('act')){stopAll();return;}var k=b.dataset.ck,c=b.closest('.sent');dePlay(dir+k+'_chunks.mp3',{mode:'chunk',starts:d.a[k+'_chunks'],total:(d.a[k+'_chunks']||[]).length,btn:b,chunks:$$('.ch',c)});markDay();};});
