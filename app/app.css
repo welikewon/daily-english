@@ -223,6 +223,8 @@ h2.bookh{font-size:20px;line-height:1.35}
 .trsheet .scsrc.scread{font-size:22px;line-height:1.45;font-weight:600;padding:10px 12px;background:#fff;border:2px solid #C9D8F2;border-radius:12px;max-height:45vh;overflow:auto}.trsheet .scqa button{min-height:52px;font-size:17px;flex:1 1 40%}html.bigtext .trsheet .scsrc.scread{font-size:26px}
 .trsheet .scsrc.scread{flex:0 0 auto;min-height:3em}.trsheet .scqa{display:flex;gap:8px;flex:0 0 auto}.trsheet .scqa button{margin:0}
 .sent.lf .en,.sent.lf .ko,.sent.lf .fsw,.sent.lf .chips{filter:blur(8px);user-select:none;pointer-events:none}.sent:not(.lf) .lfshow{display:none}.sent .lfq{font-size:22px;font-weight:700;margin:8px 0;color:#1F3A5F;line-height:1.4}.sent .lfst{margin:4px 0;font-weight:700;color:#1F3A5F}.sb .lfb{border-color:#1F3A5F;font-weight:800}.dsq2{font-size:22px;font-weight:700;margin:8px 0;color:#1F3A5F}
+.olcard .olbox{position:relative}.olstrips{position:relative;margin:8px 0}.olstrips svg.olar{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.olstrips svg.olar line{stroke:#57606A;stroke-width:1.6}.olstrips svg.olar path{fill:#57606A}.olen,.olko{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 22px}.olko{margin-bottom:6px}.ollab{font-size:13px;font-weight:700;color:#57606A}.olc{display:inline-flex;flex-direction:column;align-items:center;padding:6px 10px;border-radius:10px;border:2px solid;font-size:19px;line-height:1.2;background:#fff}.olc small{font-size:12px;font-weight:700;opacity:.85}.olnew{animation:olin .5s ease-out}@keyframes olin{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}.ol-WHO{border-color:#1F6FEB;background:#EEF4FF}.ol-WHO small{color:#1F6FEB}.ol-DO{border-color:#CF222E;background:#FFF0F0}.ol-DO small{color:#CF222E}.ol-WHAT{border-color:#8250DF;background:#F6F0FF}.ol-WHAT small{color:#8250DF}.ol-WHERE{border-color:#1A7F37;background:#EEFBF0}.ol-WHERE small{color:#1A7F37}.ol-HOW{border-color:#9A6700;background:#FFF8E5}.ol-HOW small{color:#9A6700}.ol-WHEN{border-color:#0A7EA4;background:#EAF7FB}.ol-WHEN small{color:#0A7EA4}.ol-WHY{border-color:#6E4B2A;background:#F7F1EA}.ol-WHY small{color:#6E4B2A}.olstat{font-weight:700;color:#1F3A5F;margin:6px 0}.olhint{background:#FFF8E5;border-radius:8px;padding:6px 8px}.olrow{display:flex;gap:8px;flex-wrap:wrap}html.bigtext .olc{font-size:23px}
+.olko .olnew{animation:olfade .5s ease-out}@keyframes olfade{from{opacity:0}to{opacity:1}}
 
 #stuck{position:fixed;inset:0;z-index:40;background:#F4F6FA;overflow:auto;padding:12px 12px 110px;font-size:18px}
 #stuck .shead{display:flex;justify-content:space-between;align-items:center;font-size:22px;position:sticky;top:-12px;background:#F4F6FA;padding:8px 0;z-index:1}
@@ -368,7 +370,7 @@ html.bigtext .tbg .tb2 .src,html.bigtext .trv2 .tbg .tb2 .src,html.bigtext #ailo
 /* contrast fixes (spec A9) */
 .tb2 .tm{color:var(--c-ink-3)}
 
-/* update button: red + pulsing when a new version exists, plain ✓ when current (owner 2026-11-29) */
+/* update button: red + pulsing when a new version exists, plain ✓ when current (2026-11-29) */
 .hupd .u1,.hupd .u2{display:none}
 html.vnew .hupd .u0,html.vok .hupd .u0{display:none}
 html.vnew .hupd .u1,html.vok .hupd .u2{display:inline}
@@ -386,7 +388,7 @@ html.vnew .hupd small{color:#fff!important}
 #trlive.spin .lvh::before{content:'';display:inline-block;width:16px;height:16px;border:3px solid #C9CFD8;border-top-color:#17803D;border-radius:50%;animation:trsp .8s linear infinite;margin-right:8px;vertical-align:-2px}
 @keyframes trsp{to{transform:rotate(360deg)}}
 
-/* drama hero card: first thing on home + each Day (owner 2026-11-29) */
+/* drama hero card: first thing on home + each Day (2026-11-29) */
 .dhero{background:#14213D;color:#fff;border-radius:20px;padding:18px 16px 14px;margin:12px 0 14px;box-shadow:0 6px 18px rgba(20,33,61,.25)}
 .dhero .dhk{font-size:15px;font-weight:800;color:#FFD166;letter-spacing:.02em}
 .dhero .dht{font-size:30px;font-weight:900;line-height:1.2;margin:4px 0 6px}

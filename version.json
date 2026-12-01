@@ -1,13 +1,11 @@
 {
- "version": "2026.12.01-3",
- "date": "2026-12-01",
+ "version": "2026.12.02-1",
+ "date": "2026-12-02",
  "notes_ko": [
-  "Day 15–30 드라마가 더 길어지고 새로 녹음됐어요 (빠르게·보통·천천히).",
-  "「👂 먼저 듣기」 중간에 소리가 끊겨도 글자를 바로 보여 줘요."
+  "Day 화면에 「🪜 오늘의 순서」가 생겼어요: 「누가 + 한다」 뼈대에 한 덩어리씩 오른쪽으로 붙여 가요. 먼저 소리(천천히 → 보통 두 번)를 듣고, 그다음 영어 순서와 한국어 순서를 같은 색 칸과 화살표로 비교해요."
  ],
  "notes_en": [
-  "Day 15-30 dramas are longer and newly voiced (fast, normal, slow).",
-  "Listen first: if the sound fails midway, the text shows right away."
+  "Word order ladder: start with who + do and add one chunk at a time to the right; listen first (slow, then natural twice), then compare English and Korean order with matching colours and arrows."
  ],
  "pdf": {
   "pastors": {

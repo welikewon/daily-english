@@ -19,7 +19,7 @@ function stop(){stopQ=true;if(A){try{A.pause();}catch(e){}A=null;}V0&&V0.querySe
 window.deDramaStop=stop;
 var V0=null;
 function play(src,cb){stopQ=false;try{window.stopAll&&window.stopAll();}catch(e){}if(A){try{A.pause();}catch(e){}}A=new Audio(src);A.onended=function(){cb&&cb(true);};A.onerror=function(){cb&&cb(false);};A.play().catch(function(){cb&&cb(false);});window.__dramaPlays=(window.__dramaPlays||0)+1;}
-var SP=[{k:'d',ko:'🎬 빠르게',en:'미국인 실제 대화 · Real speed'},{k:'n',ko:'🙂 보통',en:'Natural'},{k:'s',ko:'🐢 천천히',en:'Slow'}];   /* owner order: fast (default) -> normal -> slow */
+var SP=[{k:'d',ko:'🎬 빠르게',en:'미국인 실제 대화 · Real speed'},{k:'n',ko:'🙂 보통',en:'Natural'},{k:'s',ko:'🐢 천천히',en:'Slow'}];   /* order: fast (default) -> normal -> slow */
 window.dramaScreen=function(V,n,back,mode){V0=V;stop();V.innerHTML='<p class="n2" style="padding:16px">불러오는 중… · Loading…</p>';
  Promise.all([index(),fetch('../drama/d'+('00'+n).slice(-3)+'.json').then(function(r){if(!r.ok)throw 0;return r.json();})]).then(function(r){render(V,r[1],r[0],back,mode);},function(){location.replace(back);});};
 function render(V,D,I,back,mode){var sp=+(localStorage.getItem('de100dsp2')||0);if(!(sp>=0&&sp<3))sp=0;
