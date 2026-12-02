@@ -1,11 +1,15 @@
 {
- "version": "2026.12.02-1",
+ "version": "2026.12.02-2",
  "date": "2026-12-02",
  "notes_ko": [
-  "Day 화면에 「🪜 오늘의 순서」가 생겼어요: 「누가 + 한다」 뼈대에 한 덩어리씩 오른쪽으로 붙여 가요. 먼저 소리(천천히 → 보통 두 번)를 듣고, 그다음 영어 순서와 한국어 순서를 같은 색 칸과 화살표로 비교해요."
+  "「🧩 틀 하나, 끝만 바꾸기」: 앞부분(틀)을 먼저 듣고, 끝만 바꾼 문장을 짧은 것부터 긴 것까지 듣고 따라 말해요.",
+  "첫 화면의 「💬 짧게 대답하기」: 질문을 듣고 먼저 짧게 대답한 뒤, 여러 목소리의 짧은 대답 2–3개를 들어요.",
+  "「오늘의 순서」 화살표가 글자를 가리지 않아요."
  ],
  "notes_en": [
-  "Word order ladder: start with who + do and add one chunk at a time to the right; listen first (slow, then natural twice), then compare English and Korean order with matching colours and arrows."
+  "One frame, many endings: hear the frame alone, then endings from short to long; listen first, then say it.",
+  "Short replies: hear a question, answer first, then hear 2-3 short answers in different voices.",
+  "Word order: the arrows no longer cover the words."
  ],
  "pdf": {
   "pastors": {
