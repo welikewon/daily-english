@@ -77,7 +77,7 @@ function remind(h){var ics=icsFor(h);window.__ics=ics;var a=document.createEleme
  localStorage.setItem('de100remind',String(h));$('#remst').textContent='달력 앱이 열리면 「추가」 또는 「저장」을 누르세요. 매일 '+(h===7?'아침 7시 · 7 AM':h===12?'낮 12시 · 12 PM':'저녁 9시 · 9 PM')+'에 알려 줘요.';
  if(standalone&&'Notification' in window&&navigator.serviceWorker){Notification.requestPermission().then(function(pm){if(pm!=='granted')return;navigator.serviceWorker.ready.then(function(reg){if(reg.periodicSync)reg.periodicSync.register('de100-daily',{minInterval:12*3600*1000}).then(function(){window.__psync=1;}).catch(function(){});});});}}
 /* ---------- 🔄 새 내용 받기 · Get updates (version.json on the site; one tap = new files + reload) ---------- */
-var APPV='2026.12.02-4';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
+var APPV='2026.12.02-5';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
 function vfetch(){return fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
 function vnotes(j){return '<div class="updn"><b>이번에 달라진 점 · What is new</b><ul>'+(j.notes_ko||[]).map(function(k,i){return '<li>'+esc(k)+'<br><span class="n2">'+esc((j.notes_en||[])[i]||'')+'</span></li>';}).join('')+'</ul></div>';}
 function doUpdate(st){st.innerHTML='<p>⏳ 새 내용을 받는 중… · Downloading…</p>';localStorage.setItem('de100redl','1');
@@ -169,7 +169,7 @@ function loopScreen(){var L=loopItems(),key='de100loop',sv={};try{sv=JSON.parse(
   '<div class="card lpcard"><div class="lpst n2"></div><div class="lpko ko"></div><div class="lpen big"></div><div class="lphid" hidden>👂 소리에 집중 · Just listen</div></div>'+
   '<div class="olrow">'+(sv.p!=null?'<button class="go lpgo" data-r="1">▶ 이어 듣기 · Resume ('+(sv.p+1)+'/4)</button><button class="big2 lpgo" data-r="0">🔁 처음부터 · From the start</button>':'<button class="go lpgo" data-r="0">▶ 시작 · Start</button>')+'</div>'+
   '<div class="lplist">'+L.map(function(x,i){return '<div class="rv lpi" data-i="'+i+'"><div class="en">'+esc(x.en)+'</div><div class="n2">'+esc(x.ko)+' · '+(x.kind==='saved'?'⭐ Saved':x.kind==='today'?'오늘 · Today':'Day '+x.day)+'</div></div>';}).join('')+'</div>';
- V.innerHTML=h;bindBig();window.__loopN=L.length;
+ V.innerHTML=h;bindBig();window.__loopN=L.length;if(sv.p>=2)$('.lplist').classList.add('lphide');   /* came back during a sound-only round: keep the text hidden */
  var card=$('.lpcard');
  function show(P,x,i){$$('.lpp').forEach(function(e){e.classList.toggle('now',+e.dataset.k===LOOPP.indexOf(P));});$$('.lpi').forEach(function(e){e.classList.toggle('now',+e.dataset.i===i);});
   $('.lpst').textContent=P.ko+' · '+P.en+' — '+(i+1)+' / '+L.length;$('.lpko').textContent=P.txt>=2?x.ko:'';$('.lpen').textContent=P.txt>=1?x.en:'';$('.lphid').hidden=P.txt>0;$('.lplist').classList.toggle('lphide',P.txt===0);}   /* sound-only passes: no text anywhere on screen */
