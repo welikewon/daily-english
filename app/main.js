@@ -77,7 +77,7 @@ function remind(h){var ics=icsFor(h);window.__ics=ics;var a=document.createEleme
  localStorage.setItem('de100remind',String(h));$('#remst').textContent='달력 앱이 열리면 「추가」 또는 「저장」을 누르세요. 매일 '+(h===7?'아침 7시 · 7 AM':h===12?'낮 12시 · 12 PM':'저녁 9시 · 9 PM')+'에 알려 줘요.';
  if(standalone&&'Notification' in window&&navigator.serviceWorker){Notification.requestPermission().then(function(pm){if(pm!=='granted')return;navigator.serviceWorker.ready.then(function(reg){if(reg.periodicSync)reg.periodicSync.register('de100-daily',{minInterval:12*3600*1000}).then(function(){window.__psync=1;}).catch(function(){});});});}}
 /* ---------- 🔄 새 내용 받기 · Get updates (version.json on the site; one tap = new files + reload) ---------- */
-var APPV='2026.12.02-3';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
+var APPV='2026.12.02-4';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
 function vfetch(){return fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
 function vnotes(j){return '<div class="updn"><b>이번에 달라진 점 · What is new</b><ul>'+(j.notes_ko||[]).map(function(k,i){return '<li>'+esc(k)+'<br><span class="n2">'+esc((j.notes_en||[])[i]||'')+'</span></li>';}).join('')+'</ul></div>';}
 function doUpdate(st){st.innerHTML='<p>⏳ 새 내용을 받는 중… · Downloading…</p>';localStorage.setItem('de100redl','1');
@@ -146,6 +146,42 @@ function replyScreen(ci){var R=window.REPLY||[];var h=top('💬 짧게 대답하
   btn.onclick=function(){stopped=true;clearTimeout(tm);try{stopAll();}catch(e){}run(i);};
   box.querySelector('.rpnx').onclick=function(){stopped=true;clearTimeout(tm);try{stopAll();}catch(e){}run(i<C.items.length-1?i+1:0);};}
  run(0);}
+/* 🎧 daily listen loop (TOP10 #6): today + spaced earlier Days + saved lines; 4 passes, support fades; chime between items; resume */
+function loopItems(){var p=prog(),t=todayDay(),out=[],seen={};
+ function add(id,max,kind){var d=day(id);if(!d)return;(d.must&&d.must.length?d.must:[1,2]).slice(0,max).forEach(function(n){var s=d.sentences[n-1];if(!s||seen[id+'_'+n])return;seen[id+'_'+n]=1;
+  out.push({day:id,en:s.en,ko:s.ko,kind:kind,src:'../audio/'+did(id)+'/s'+('0'+n).slice(-2)});});}
+ add(t,4,'today');var sp=[];
+ [1,3,7,14,30].forEach(function(k){var dt=new Date();dt.setDate(dt.getDate()-k);var key=dstr(dt);Object.keys(p.done).forEach(function(id){if(p.done[id]===key&&+id!==t&&sp.indexOf(+id)<0)sp.push(+id);});});
+ if(!sp.length)[t-1,t-2].forEach(function(id){if(id>0&&day(id))sp.push(id);});
+ var n0=out.length;sp.forEach(function(id){if(out.length-n0<8)add(id,2,'spaced');});
+ (window.deStars?window.deStars():[]).slice(0,3).forEach(function(x){if(x&&x.en)out.push({day:0,en:x.en,ko:x.ko||'',kind:'saved',src:null});});
+ return out;}
+var LOOPP=[{ko:'1. 한국어 + 영어 보며 천천히',en:'Korean + English, slow',txt:2,s:'_slow',r:1,x:1},{ko:'2. 영어만 보며 두 번',en:'English only, twice',txt:1,s:'',r:1,x:2},{ko:'3. 글자 없이 소리만',en:'Sound only',txt:0,s:'',r:1,x:1},{ko:'4. 글자 없이 조금 빠르게',en:'Sound only, faster',txt:0,s:'',r:1.2,x:1}];
+function chime(cb){try{var C=window.__chimeCtx||(window.__chimeCtx=new (window.AudioContext||window.webkitAudioContext)());if(C.state==='suspended')C.resume();var o=C.createOscillator(),g=C.createGain(),t0=C.currentTime;
+ o.type='sine';o.frequency.setValueAtTime(880,t0);o.frequency.setValueAtTime(1320,t0+0.12);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.25,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.35);
+ o.connect(g);g.connect(C.destination);o.start(t0);o.stop(t0+0.4);}catch(e){}window.__chimes=(window.__chimes||0)+1;setTimeout(cb,600);}
+function loopScreen(){var L=loopItems(),key='de100loop',sv={};try{sv=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){}if(sv.date!==today())sv={};
+ var h=top('🎧 매일 듣기 루프','Daily listen loop',['#/','홈 · Home']);
+ if(!L.length){V.innerHTML=h+'<p class="n2">먼저 오늘의 Day를 시작해 보세요. · Start today\'s Day first.</p>';bindBig();return;}
+ var nT=L.filter(function(x){return x.kind==='today';}).length,nS=L.filter(function(x){return x.kind==='spaced';}).length,nM=L.length-nT-nS;
+ h+='<p class="n2">오늘 문장 '+nT+' · 지난 Day 다시 '+nS+(nM?' · ⭐ 저장한 문장 '+nM:'')+' — 4번 돌며 글자를 점점 줄여요. 화면을 꺼도 들려요. · Today '+nT+', earlier Days '+nS+(nM?', saved '+nM:'')+'. 4 rounds, less text each time.</p>'+
+  '<div class="lpass">'+LOOPP.map(function(P,k){return '<span class="lpp" data-k="'+k+'">'+esc(P.ko)+'<small>'+esc(P.en)+'</small></span>';}).join('')+'</div>'+
+  '<div class="card lpcard"><div class="lpst n2"></div><div class="lpko ko"></div><div class="lpen big"></div><div class="lphid" hidden>👂 소리에 집중 · Just listen</div></div>'+
+  '<div class="olrow">'+(sv.p!=null?'<button class="go lpgo" data-r="1">▶ 이어 듣기 · Resume ('+(sv.p+1)+'/4)</button><button class="big2 lpgo" data-r="0">🔁 처음부터 · From the start</button>':'<button class="go lpgo" data-r="0">▶ 시작 · Start</button>')+'</div>'+
+  '<div class="lplist">'+L.map(function(x,i){return '<div class="rv lpi" data-i="'+i+'"><div class="en">'+esc(x.en)+'</div><div class="n2">'+esc(x.ko)+' · '+(x.kind==='saved'?'⭐ Saved':x.kind==='today'?'오늘 · Today':'Day '+x.day)+'</div></div>';}).join('')+'</div>';
+ V.innerHTML=h;bindBig();window.__loopN=L.length;
+ var card=$('.lpcard');
+ function show(P,x,i){$$('.lpp').forEach(function(e){e.classList.toggle('now',+e.dataset.k===LOOPP.indexOf(P));});$$('.lpi').forEach(function(e){e.classList.toggle('now',+e.dataset.i===i);});
+  $('.lpst').textContent=P.ko+' · '+P.en+' — '+(i+1)+' / '+L.length;$('.lpko').textContent=P.txt>=2?x.ko:'';$('.lpen').textContent=P.txt>=1?x.en:'';$('.lphid').hidden=P.txt>0;$('.lplist').classList.toggle('lphide',P.txt===0);}   /* sound-only passes: no text anywhere on screen */
+ function run(p,i,tok){if(tok!==REVT)return;if(i>=L.length){p++;i=0;}
+  if(p>=LOOPP.length){localStorage.setItem(key,JSON.stringify({date:today(),done:1}));$('.lpst').textContent='✓ 오늘 루프 끝! · Done for today';$('.lpko').textContent='';$('.lpen').textContent='';$('.lphid').hidden=true;$('.lplist').classList.remove('lphide');window.__loopDone=1;return;}
+  localStorage.setItem(key,JSON.stringify({date:today(),p:p,i:i}));var P=LOOPP[p],x=L[i],rep=0;show(P,x,i);
+  function one(){if(tok!==REVT)return;window.__loopLog=(window.__loopLog||[]).concat([[p,i,x.src?(x.src.split('/').slice(-2).join('/')+P.s):'tts',P.r,P.txt]]);
+   var after=function(){if(tok!==REVT)return;rep++;if(rep<P.x){setTimeout(one,700);return;}chime(function(){run(p,i+1,tok);});};
+   if(!x.src){if(window.deTR)window.deTR.say(x.en,'en',P.r>1?1.05:P.s?0.8:0.95,after);else after();return;}
+   dePlay(x.src+P.s+'.mp3',{mode:P.s?'slow':'single',rate:P.r,label:'🎧 '+(p+1)+'/4 · '+(i+1)+'/'+L.length,btn:$('.lpgo'),cards:[card],starts:[0],onend:after});
+   var iv=setInterval(function(){if(tok!==REVT){clearInterval(iv);return;}if(window.__playErr){clearInterval(iv);window.__playErr=null;after();}else if(!document.querySelector('.lpgo.act')&&!window.__loopBusy)clearInterval(iv);},500);}
+  one();} $$('.lpgo').forEach(function(b){b.onclick=function(){var tok=++REVT,r=b.dataset.r==='1';run(r?sv.p:0,r?sv.i:0,tok);};});}
 function home(){var p=prog(),t=todayDay(),td=day(t);
  var h=top('오늘의 영어','<div class="streak">'+streak()+'</div>')+'<div id="dramahero" class="dramaslot"></div>';setTimeout(function(){window.deDramaSlot&&window.deDramaSlot(t,'dramahero');},0);
  if(window.callScreen&&window.deTR&&window.deTR.url())h+='<div class="callhero"><a class="callmain" href="#/call/'+t+'"><b>🎙 AI와 실시간 영어 대화</b><span>Talk with AI in real time · DAY '+t+' '+esc(td.title_ko)+'</span><em id="hcq">무료 · 가입 없음 · 결제 없음</em></a><a class="callfree" href="#/call/free">💬 아무 주제로 대화 · Any topic</a></div>';
@@ -154,6 +190,7 @@ function home(){var p=prog(),t=todayDay(),td=day(t);
  if(rv.length)h+='<div class="card revcard"><b class="inst">🔁 오늘 복습 '+rv.length+'개</b>'+rv.map(function(x){return '<div class="rv"><div class="en">'+esc(x.en)+'</div><div class="n2">'+esc(x.ko)+' · '+(x.star?'⭐ 내가 저장한 문장 · Saved':'Day '+x.day)+'</div></div>';}).join('')+
   '<button id="revgo" class="go">▶ 복습 듣기 (2번씩)</button><button id="revskip" class="nolink">건너뛰기</button></div>';
  h+='<div class="card todaycard"><div class="k">오늘 · DAY '+t+'</div><div class="big">'+esc(td.title_ko)+'</div><div class="n2">'+esc(td.title_en)+'</div><a class="go" href="#/day/'+t+'">시작하기 ▶ · Start</a></div>';
+ h+='<a class="go lplink" href="#/loop">🎧 매일 듣기 루프 · Daily listen loop<small>오늘 + 지난 Day 문장을 4번, 글자를 줄여 가며 · Today + earlier Days, 4 rounds</small></a>';
  if(window.REPLY&&window.REPLY.length)h+='<a class="go rpgo" href="#/reply">💬 짧게 대답하기 · Short replies<small>질문 듣고 먼저 대답해 보기 · Hear a question, answer first</small></a>';
  h+='<div class="card"><button id="remgo" class="big2">⏰ 매일 알림 받기 · Daily reminder</button><div id="rempick" hidden><p class="inst">언제 알려 드릴까요?</p><button class="big2 remh" data-h="7">아침 7시 · 7 AM</button><button class="big2 remh" data-h="12">낮 12시 · 12 PM</button><button class="big2 remh" data-h="21">저녁 9시 · 9 PM</button></div><div id="remst" class="n2"></div></div>';
  h+='<div class="card"><b>⬇ 지하철·차에서도 듣기</b><p class="n2">인터넷이 없어도 들을 수 있게 미리 내려받아요. (대화 연습·AI·음성 인식은 인터넷이 필요해요.)</p><button id="week" class="big2">이번 주 7일 내려받기 · Download this week</button> <span id="wkst" class="n2"></span><div id="use" class="n2"></div></div>';
@@ -325,7 +362,8 @@ function install(){var ua=navigator.userAgent,inapp=/KAKAOTALK|NAVER\(|NAVER|Ins
  $$('.instbtn').forEach(function(b){b.onclick=function(){if(deferred){var dp=deferred;deferred=null;dp.prompt();(dp.userChoice||Promise.resolve({})).then(function(c){if(c&&c.outcome==='accepted'){installed();location.hash='#/';}});}};});}
 /* ---------- router ---------- */
 (function(){var y=0;window.addEventListener('scroll',function(){var f=document.getElementById('trfab');if(!f)return;var n=window.scrollY;if(n>y+8)f.classList.add('away');else if(n<y-8)f.classList.remove('away');y=n;},{passive:true});})();   /* hides while scrolling down, so it never sits on lesson buttons while reading */
-function trfab(r){var f=document.getElementById('trfab');if(!(window.deTR&&window.deTR.url())||r==='tr'||r==='call'){if(f)f.hidden=true;document.body.classList.remove('hasfab');return;}
+function trfab(r){var f=document.getElementById('trfab');if(!(window.deTR&&window.deTR.url())||r==='tr'||r==='call'||r==='loop'){if(f)f.hidden=true;   /* loop: a listen-only drill; the floating button sat on its buttons */
+ document.body.classList.remove('hasfab');return;}
  if(!f){f=document.createElement('a');f.id='trfab';f.textContent='🗣 통역 · Translate';document.body.appendChild(f);}
  var m=location.hash.match(/^#\/(?:day|talk|ai|check)\/(\d+)/);f.href=m?'#/tr/'+m[1]:'#/tr';f.hidden=false;document.body.classList.add('hasfab');
  /* home: the big 「바로 통역」 card is already on screen - keep the floating copy tucked away until that card scrolls off, so it never sits on 「시작하기」 */
@@ -357,7 +395,7 @@ function privNote(h){if(!((h[0]==='talk'&&h[1])||h[0]==='tr'||(h[0]==='call'&&h[
  if(localStorage.getItem('de100priv')!=='1'&&!document.querySelector('.privov'))privShow();},50);}
 function route(){try{stopAll();}catch(e){}try{window.deCallStop&&window.deCallStop();}catch(e){}try{window.deDramaStop&&window.deDramaStop();}catch(e){}stopRec();window.deNext=null;var h=location.hash.replace(/^#\/?/,'').split('/');
  if(aiRoute(h)&&!ageOK()){if(ageNo()){location.replace('#/');setTimeout(ageNoNote,100);return;}var back=h[0]==='tr'?'#/':(h[1]?'#/day/'+h[1]:'#/');home();ageGate(function(){route();},function(){location.replace(back);});return;}
- if(h[0]==='day'&&h[1])dayScreen(+h[1]);else if(h[0]==='talk'&&h[1])talkScreen(+h[1],h[2]);else if(h[0]==='drama'&&h[1]&&window.dramaScreen)window.dramaScreen(V,+h[1],'#/day/'+h[1],h[2]);else if(h[0]==='call'&&h[1]&&window.callScreen)window.callScreen(V,h[1]==='free'?0:+h[1],h[1]==='free','#/'+(h[1]==='free'?'':'day/'+h[1]));else if(h[0]==='ai'&&h[1])aiScreen(+h[1]);else if(h[0]==='check'&&h[1])checkScreen(+h[1]);else if(h[0]==='ck'&&h[1])ckScreen(+h[1]);else if(h[0]==='reply')replyScreen(h[1]!=null&&h[1]!==''?+h[1]:null);else if(h[0]==='install')install();else if(h[0]==='tr'&&window.interpScreen)window.interpScreen(V,h[1]==='prep'?'#/tr':h[1]?'#/day/'+h[1]:'#/',h[1]==='prep'?'prep':null);else home();privNote(h);
+ if(h[0]==='day'&&h[1])dayScreen(+h[1]);else if(h[0]==='talk'&&h[1])talkScreen(+h[1],h[2]);else if(h[0]==='drama'&&h[1]&&window.dramaScreen)window.dramaScreen(V,+h[1],'#/day/'+h[1],h[2]);else if(h[0]==='call'&&h[1]&&window.callScreen)window.callScreen(V,h[1]==='free'?0:+h[1],h[1]==='free','#/'+(h[1]==='free'?'':'day/'+h[1]));else if(h[0]==='ai'&&h[1])aiScreen(+h[1]);else if(h[0]==='check'&&h[1])checkScreen(+h[1]);else if(h[0]==='ck'&&h[1])ckScreen(+h[1]);else if(h[0]==='loop')loopScreen();else if(h[0]==='reply')replyScreen(h[1]!=null&&h[1]!==''?+h[1]:null);else if(h[0]==='install')install();else if(h[0]==='tr'&&window.interpScreen)window.interpScreen(V,h[1]==='prep'?'#/tr':h[1]?'#/day/'+h[1]:'#/',h[1]==='prep'?'prep':null);else home();privNote(h);
  ibar();trfab(h[0]);
  window.scrollTo(0,0);window.__route=location.hash||'#/';}
 window.addEventListener('hashchange',route);route();
