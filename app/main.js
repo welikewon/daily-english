@@ -36,18 +36,22 @@ function download(n,cb,fresh){var d=day(n),u=urls(d),i=0,fail=0;if(!window.cache
 function remove(n){return window.caches?caches.delete(cname(n)):Promise.resolve(false);}
 function usage(el){if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){el.textContent='이 휴대폰에 저장한 양: 약 '+(e.usage/1e6).toFixed(1)+' MB';});}
 /* ---------- screens ---------- */
-function top(title,sub,back){return '<button class="fsback" data-big="0">가 보통 글씨로 · Normal text</button><header class="atop">'+(back?'<a class="aback" href="'+back[0]+'" aria-label="'+esc(back[1])+'">← '+esc(String(back[1]).split(' · ')[0])+'</a>':'')+'<div class="hbtn"><button class="hbig" data-bigtog aria-pressed="'+bigOn()+'" aria-label="'+'글자 크기 바꾸기 · Text size: '+(bigOn()?'지금 크게 · now big':'지금 보통 · now normal')+'">가 글자<small><span class="bn">보통</span><span class="bb">크게</span> · Text</small></button><button data-go="#/update" class="hupd"><span class="u0">🔄 업데이트</span><span class="u1">🔴 새 버전</span><span class="u2">✓ 최신</span><small><span class="u0">Update</span><span class="u1">New · tap</span><span class="u2">Up to date</span></small></button><button data-go="#/settings">⚙ 설정<small>Settings</small></button></div><div class="k">웰컴 잉글리시 100</div><h1>'+esc(title)+'</h1>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</header>';}
+function top(title,sub,back){return '<button class="fsback" data-big="0">가 보통 글씨로 · Normal text</button><header class="atop">'+(back?'<a class="aback" href="'+back[0]+'" aria-label="'+esc(back[1])+'">← '+esc(String(back[1]).split(' · ')[0])+'</a>':'')+'<div class="hbtn"><button class="hbig" data-bigtog aria-pressed="'+bigOn()+'" aria-label="'+'글자 크기 바꾸기 · Text size: '+BIGL[bigLv()]+'">가 글자<small><span class="bn">A 보통</span><span class="bb">A+ 크게</span><span class="bx">A++</span> · Text</small></button><button data-go="#/update" class="hupd"><span class="u0">🔄 업데이트</span><span class="u1">🔴 새 버전</span><span class="u2">✓ 최신</span><small><span class="u0">Update</span><span class="u1">New · tap</span><span class="u2">Up to date</span></small></button><button data-go="#/settings">⚙ 설정<small>Settings</small></button></div><div class="k">웰컴 잉글리시 100</div><h1>'+esc(title)+'</h1>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</header>';}
 /* ---------- big text (persists) ---------- */
-function bigOn(){return localStorage.getItem('de100big')==='1';}
-document.documentElement.classList.toggle('bigtext',bigOn());
-function bigBtn(){return '<div class="fsz" role="group"><span>글자 크기 · Text size</span><button class="fszb" data-big="0">가 보통 · Normal</button><button class="fszb" data-big="1">가 크게 · Big</button></div>';}
+/* 3 sizes (trend ticket #1): 0 = A normal, 1 = A+ big (zoom 1.3, the old 'big'), 2 = A++ bigger (zoom 1.5) */
+function bigLv(){var v=localStorage.getItem('de100big');return v==='2'?2:v==='1'?1:0;}
+function bigOn(){return bigLv()>0;}
+var BIGL=['A 보통 · Normal','A+ 크게 · Big','A++ 더 크게 · Bigger'];
+function bigSet(v){localStorage.setItem('de100big',String(v));document.documentElement.classList.toggle('bigtext',v>0);document.documentElement.classList.toggle('bigtext2',v===2);}
+bigSet(bigLv());
+function bigBtn(){return '<div class="fsz" role="group"><span>글자 크기 · Text size</span><button class="fszb" data-big="0">A<small>보통</small></button><button class="fszb" data-big="1">A+<small>크게</small></button><button class="fszb" data-big="2">A++<small>더 크게</small></button></div>';}
 window.deBigBtn=bigBtn;
 function bindBig(){}
 /* one handler for every 「글자 크기」 picker and the 「가 보통 글씨로」 button (state is shown by CSS from html.bigtext) */
 /* header 「가 글자」 button toggles normal <-> big */
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-big],[data-bigtog]');if(!b)return;var v=b.hasAttribute('data-bigtog')?!bigOn():b.dataset.big==='1';if(v===bigOn())return;
- localStorage.setItem('de100big',v?'1':'0');document.documentElement.classList.toggle('bigtext',v);
- [].forEach.call(document.querySelectorAll('.hbig'),function(x){x.setAttribute('aria-pressed',String(v));x.setAttribute('aria-label','글자 크기 바꾸기 · Text size: '+(bigOn()?'지금 크게 · now big':'지금 보통 · now normal'));});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-big],[data-bigtog]');if(!b)return;var v=b.hasAttribute('data-bigtog')?(bigLv()+1)%3:+b.dataset.big||0;if(v===bigLv())return;
+ bigSet(v);
+ [].forEach.call(document.querySelectorAll('.hbig'),function(x){x.setAttribute('aria-pressed',String(v>0));x.setAttribute('aria-label','글자 크기 바꾸기 · Text size: '+BIGL[v]);});
  try{window.dispatchEvent(new Event('resize'));}catch(x){}});
 /* ---------- auto review: must-say sentences from days done 1, 3, 7 days ago ---------- */
 function dstr(dt){return dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2);}
@@ -77,7 +81,7 @@ function remind(h){var ics=icsFor(h);window.__ics=ics;var a=document.createEleme
  localStorage.setItem('de100remind',String(h));$('#remst').textContent='달력 앱이 열리면 「추가」 또는 「저장」을 누르세요. 매일 '+(h===7?'아침 7시 · 7 AM':h===12?'낮 12시 · 12 PM':'저녁 9시 · 9 PM')+'에 알려 줘요.';
  if(standalone&&'Notification' in window&&navigator.serviceWorker){Notification.requestPermission().then(function(pm){if(pm!=='granted')return;navigator.serviceWorker.ready.then(function(reg){if(reg.periodicSync)reg.periodicSync.register('de100-daily',{minInterval:12*3600*1000}).then(function(){window.__psync=1;}).catch(function(){});});});}}
 /* ---------- 🔄 새 내용 받기 · Get updates (version.json on the site; one tap = new files + reload) ---------- */
-var APPV='2026.12.02-5';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
+var APPV='2026.12.03-1';window.APPV=APPV;var EDN=/\/g\//.test(location.pathname)?'general':'pastors';
 function vfetch(){return fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
 function vnotes(j){return '<div class="updn"><b>이번에 달라진 점 · What is new</b><ul>'+(j.notes_ko||[]).map(function(k,i){return '<li>'+esc(k)+'<br><span class="n2">'+esc((j.notes_en||[])[i]||'')+'</span></li>';}).join('')+'</ul></div>';}
 function doUpdate(st){st.innerHTML='<p>⏳ 새 내용을 받는 중… · Downloading…</p>';localStorage.setItem('de100redl','1');
@@ -218,6 +222,8 @@ function dayScreen(n){var d=day(n);if(!d){location.hash='#/';return;}
   '<label class="bg"><input type="checkbox" id="bg"'+(S.bg?' checked':'')+'> 화면이 꺼져도 계속 듣기</label><label class="bg"><input type="checkbox" id="lftog"'+(lfOn()?' checked':'')+'> 👂 먼저 듣고 글자 보기 · Listen before reading</label>'+(isIOS&&standalone?'<p class="n2">아이폰 홈 화면 앱에서 화면이 꺼질 때 소리가 멈추면, Safari에서 열어 들으세요.</p>':'')+'</div>';
  h+='<div class="card dlc"><b>⬇ 이 날 내려받기</b> <span class="n2">약 '+d.mb+' MB</span><div><button id="dl" class="big2">내려받기 · Download</button> <button id="rm" hidden>지우기 · Delete</button> <span id="dlst" class="n2"></span></div></div>';
  if(d.check&&d.check.length)h=h.replace('<div class="card ten">','<a class="go ckgo" href="#/check/'+n+'">🗣 말하기 점검</a><div class="card ten">');
+ if(d.gf)h=h.replace('<div class="card ten">',function(){return '<div class="card gfcard"><b class="inst">⏱ 10초 먼저 맞혀 보기 · Guess first</b><p class="n2">오늘 드라마의 한 줄을 글자 없이 들어요. 무슨 뜻일까요? · Hear one line from today\'s drama, no text. What does it mean?</p><button class="go gfgo">▶ 듣기 · Play</button><span class="gft n2"></span><div class="gfch"></div><div class="gfrev"></div></div><div class="card ten">';});
+ h=h.replace('<div class="card ten">',function(){var bt={};try{bt=JSON.parse(localStorage.getItem('de100test')||'{}')||{};}catch(e){}return '<a class="go tsgo" href="#/test/'+n+'">🧪 시험 보기 · Test me'+(bt[n]!=null?'<small>최고 · Best '+bt[n]+' / 6</small>':'<small>힌트 없이 6문제 · 6 questions, no hints</small>')+'</a><div class="card ten">';});
  h+='<div class="card acts"><a class="go aigo" href="#/ai/'+n+'">AI와 대화 · Talk with AI</a>'+(window.deTR&&window.deTR.url()?'<a class="go trgo" href="#/tr/'+n+'">🗣 바로 통역 · Live interpreter</a>':'')+(d.talk?'<a class="go" id="talkgo" href="#/talk/'+n+'">🗣 대화 연습 · Talk practice</a>':'<span class="n2">🗣 대화 연습은 곧 열려요.</span>')+
   '<button id="stuckgo" class="help">🙋 막혔을 때 · When stuck</button></div>';
  h+='<h2>오늘의 문장 '+d.sentences.length+'</h2>'+d.sentences.map(function(s,i){var k='s'+('0'+(i+1)).slice(-2);
@@ -228,8 +234,8 @@ function dayScreen(n){var d=day(n);if(!d){location.hash='#/';return;}
  if(d.ol&&d.ol.length)h+='<h2>🪜 오늘의 순서 · Word order</h2><p class="n2">뼈대(누가+한다)에 한 덩어리씩 오른쪽으로 붙여요. 소리 먼저, 그다음 순서. · Start with who + do, then add one chunk at a time to the right.</p>'+d.ol.map(function(L,i){return '<div class="card olcard" data-i="'+i+'"><div class="ko">'+esc(L.ko)+'</div><button class="go olgo">▶ 한 단계씩 쌓기 · Build it step by step</button><div class="olbox"></div></div>';}).join('');
  if(window.shadowAll&&d.shadow_all&&d.shadow_all.length)h+='<div id="saroot"></div>';
  if(d.dialogue.lines.length)h+='<h2>대화 · '+esc(d.dialogue.setting_ko)+'</h2><button class="big2" data-trk="dlg">💬 대화 전체 듣기 · Whole dialogue</button>'+d.dialogue.lines.map(function(l,i){return '<div class="card ln" data-k="dlg_'+('0'+(i+1)).slice(-2)+'"><div class="who">'+esc(l.speaker)+'</div><div class="en">'+esc(l.en)+'</div><div class="ko n2">'+esc(l.ko)+'</div></div>';}).join('');
- h+='<button id="fin" class="big2 fin">✓ 오늘 공부 끝! · Done for today</button>';
- V.innerHTML=h;bindBig();var dir=AU+did(n)+'/';
+ h+=(d.my?'<details class="card mycard"><summary>🗣 내 하루를 영어로 · My day in English (1분)</summary><p class="n2">녹음 없이 소리 내어 1분 말해 보세요. 정답은 없어요. · Say it out loud for 1 minute. No recording, no right answer.</p><div class="myp"></div></details>':'')+'<button id="fin" class="big2 fin">✓ 오늘 공부 끝! · Done for today</button>'+repBox(n,d);
+ V.innerHTML=h;bindBig();repBind(n,d);gfBind(d);myBind(d);var dir=AU+did(n)+'/';
  if($('#saroot'))window.shadowAll($('#saroot'),d,{clip:function(k,slow){var c=d.a&&d.a[k+(slow?'_slow':'')];return c?dir+k+(slow?'_slow':'')+'.mp3':null;}});   /* recorded clips replace the phone voice once rendered (meta key sa_S_I) */
  var Q=['shadow','dlg','quiz'];
  function trk(k,btn){var cards=(k==='shadow'||k==='x3all')?$$('.sent'):k==='dlg'?$$('.ln'):[];window.deNext=function(){var i=Q.indexOf(k);if(i>=0&&i<Q.length-1)trk(Q[i+1]);};
@@ -321,6 +327,70 @@ function idb(){return new Promise(function(res,rej){var r=indexedDB.open('de100r
 function idbPut(k,v){return idb().then(function(db){return new Promise(function(res){var t=db.transaction('r','readwrite');t.objectStore('r').put(v,k);t.oncomplete=function(){res(true);};t.onerror=function(){res(false);};});}).catch(function(){return false;});}
 function idbGet(k){return idb().then(function(db){return new Promise(function(res){var q=db.transaction('r').objectStore('r').get(k);q.onsuccess=function(){res(q.result||null);};q.onerror=function(){res(null);};});}).catch(function(){return null;});}
 var NOREC='녹음이 안 되면, 소리 내어 말한 뒤 「👀 영어 보기」를 누르세요.';
+/* 🧪 Test me (trend #5): quiz only, no hints. 6 questions from the Day: listen -> pick the meaning (sound only), and Korean -> tap the English chunks in order. Best score kept on the phone. */
+function testScreen(n){var d=day(n);if(!d||!d.sentences||d.sentences.length<4){location.hash='#/day/'+n;return;}
+ var S=d.sentences.map(function(s,i){return {i:i,en:s.en,ko:s.ko,blocks:(s.blocks||[]).map(function(b){return b.en;}),a:'../audio/'+did(n)+'/s'+('0'+(i+1)).slice(-2)+'.mp3'};});
+ function shuf(x){x=x.slice();for(var k=x.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=x[k];x[k]=x[j];x[j]=t;}return x;}
+ var pool=shuf(S),Q=[];pool.forEach(function(s){if(Q.length>=6)return;var t=(Q.length%2===0)?'listen':'order';if(t==='order'&&s.blocks.length<3)t='listen';Q.push({t:t,s:s});});
+ var qi=0,score=0,miss=[];window.__tsQ=Q.map(function(q){return q.t;});
+ function head(){return top('🧪 시험 보기 · Test me','DAY '+n+' · '+esc(d.title_ko),['#/day/'+n,'Day '+n+' · 뒤로'])+'<p class="n2 tsnote">힌트 없이 풀어요 · No hints. '+(qi+1)+' / '+Q.length+'</p>';}
+ function next(ok,q){if(ok)score++;else miss.push(q.s);qi++;window.__tsScore=score;if(qi>=Q.length)end();else ask();}
+ function ask(){var q=Q[qi],s=q.s;window.__tsCur=q.t;
+  if(q.t==='listen'){var opts=shuf([s].concat(shuf(S.filter(function(x){return x!==s;})).slice(0,2)));
+   V.innerHTML=head()+'<div class="card tsc"><b class="inst">👂 듣고 뜻을 고르세요 · Listen, then pick the meaning</b><button class="big2 tsplay">🔊 듣기 · Play</button>'+opts.map(function(o){return '<button class="big2 tsopt" data-ok="'+(o===s?1:0)+'">'+esc(o.ko)+'</button>';}).join('')+'<div class="tsres"></div></div>';
+   var pb=$('.tsplay'),pl=function(){dePlay(s.a,{label:'🧪 '+(qi+1)+' / '+Q.length,btn:pb});window.__tsPlays=(window.__tsPlays||0)+1;};pb.onclick=pl;pl();
+   $$('.tsopt').forEach(function(b){b.onclick=function(){if($('.tsc').classList.contains('done'))return;$('.tsc').classList.add('done');var ok=b.dataset.ok==='1';
+    $$('.tsopt').forEach(function(x){x.classList.add(x.dataset.ok==='1'?'tsright':'tsdim');});if(!ok)b.classList.add('tswrong');
+    $('.tsres').innerHTML='<div class="en1">'+esc(s.en)+'</div><button class="go tsnx">'+(ok?'⭕ 맞아요!':'❌ 다시 봐요')+' · 다음 ▶</button>';$('.tsnx').onclick=function(){stopAll();next(ok,q);};};});}
+  else{var bl=s.blocks,got=[];
+   V.innerHTML=head()+'<div class="card tsc"><b class="inst">🧩 영어 순서대로 누르세요 · Tap the English in order</b><div class="ko1">'+esc(s.ko)+'</div><div class="tsline"></div><div class="tschips">'+shuf(bl.map(function(t,k){return {t:t,k:k};})).map(function(o){return '<button class="tschip" data-k="'+o.k+'">'+esc(o.t)+'</button>';}).join('')+'</div><div class="tsres"></div></div>';
+   $$('.tschip').forEach(function(c){c.onclick=function(){if(c.disabled)return;c.disabled=true;got.push(+c.dataset.k);$('.tsline').insertAdjacentHTML('beforeend','<span class="tsw">'+esc(c.textContent)+'</span> ');
+    if(got.length===bl.length){var ok=got.every(function(k,ix){return k===ix||bl[k]===bl[ix];});$('.tsc').classList.add('done');
+     $('.tsres').innerHTML='<div class="en1">'+(ok?'⭕ ':'❌ ')+esc(s.en)+'</div><button class="go tsnx">다음 ▶ · Next</button>';
+     dePlay(s.a,{label:'🔊 '+esc(s.en),btn:$('.tsnx')});$('.tsnx').onclick=function(){stopAll();next(ok,q);};}};});}}
+ function end(){var key='de100test',b={};try{b=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){}if(!(b[n]>=score))b[n]=score;try{localStorage.setItem(key,JSON.stringify(b));}catch(e){}
+  V.innerHTML=top('🧪 시험 결과 · Result','DAY '+n,['#/day/'+n,'Day '+n+' · 뒤로'])+'<div class="card tsc"><div class="big tsscore">'+score+' / '+Q.length+'</div><p class="n2">최고 점수 · Best: '+b[n]+' / '+Q.length+'</p>'+
+   (miss.length?'<b class="inst">다시 볼 문장 · Look again</b>'+miss.map(function(s){return '<div class="rv"><div class="en">'+esc(s.en)+'</div><div class="n2">'+esc(s.ko)+'</div></div>';}).join(''):'<p class="inst">🎉 모두 맞았어요! · All correct!</p>')+
+   '<button class="go tsagain">🔁 다시 시험 · Test again</button><a class="nolink" href="#/day/'+n+'">← Day '+n+'</a></div>';window.__tsDone=1;
+  $('.tsagain').onclick=function(){testScreen(n);window.scrollTo(0,0);};}
+ ask();}
+/* ✏️ Report a mistake (trend #11): a note saved on this phone + a text the learner can copy and send by any messenger. No server, no address, no personal data. */
+function repList(){try{return JSON.parse(localStorage.getItem('de100rep')||'[]')||[];}catch(e){return [];}}
+function repBox(n,d){var L=repList().filter(function(r){return r.day===n;});
+ return '<details class="card repc"><summary>✏️ 틀린 곳 알리기 · Report a mistake'+(L.length?' ('+L.length+')':'')+'</summary>'+
+  '<p class="n2">이상한 문장·소리·번역을 적어 두세요. 휴대폰에만 저장돼요. 「복사」를 눌러 문자·카톡으로 보내 주실 수 있어요. · Saved only on this phone. Copy it and send it by any messenger.</p>'+
+  '<select class="repw"><option value="">어디요? · Where?</option>'+d.sentences.map(function(s,i){return '<option value="s'+(i+1)+'">'+(i+1)+'. '+esc(s.en)+'</option>';}).join('')+'<option value="drama">드라마 · Drama</option><option value="audio">소리 · Audio</option><option value="other">기타 · Other</option></select>'+
+  '<textarea class="repn" rows="3" maxlength="400" placeholder="무엇이 이상한가요? · What looks wrong?"></textarea>'+
+  '<button class="big2 repsave">💾 저장 · Save</button><div class="repst n2"></div><div class="repls"></div></details>';}
+function repText(r){return '[Welcome English 100] v'+r.v+' · Day '+r.day+' · '+r.where+(r.en?' ("'+r.en+'")':'')+' — '+r.note;}
+function repBind(n,d){var box=$('.repc');if(!box)return;
+ function paint(){var L=repList().filter(function(r){return r.day===n;});box.querySelector('.repls').innerHTML=L.map(function(r){return '<div class="rv repi" data-t="'+r.t+'"><div class="n2">'+esc(repText(r))+'</div><button class="sbtn repcp">📋 복사 · Copy</button> <button class="sbtn repdel">🗑 지우기 · Delete</button></div>';}).join('');
+  [].forEach.call(box.querySelectorAll('.repcp'),function(b){b.onclick=function(){var r=repList().filter(function(x){return String(x.t)===b.parentNode.dataset.t;})[0];if(!r)return;var t=repText(r);window.__repCopied=t;
+   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='✓ 복사했어요 · Copied';},function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');b.textContent='✓ 복사했어요 · Copied';}catch(e){}ta.remove();});};});
+  [].forEach.call(box.querySelectorAll('.repdel'),function(b){b.onclick=function(){var t=b.parentNode.dataset.t;localStorage.setItem('de100rep',JSON.stringify(repList().filter(function(x){return String(x.t)!==t;})));paint();};});}
+ box.querySelector('.repsave').onclick=function(){var w=box.querySelector('.repw').value,note=box.querySelector('.repn').value.trim(),st=box.querySelector('.repst');
+  if(!note){st.textContent='무엇이 이상한지 적어 주세요 · Please write what looks wrong.';return;}
+  var en=/^s\d+$/.test(w)?d.sentences[+w.slice(1)-1].en:'';var L=repList();L.push({t:Date.now(),day:n,where:w||'other',en:en,note:note.slice(0,400),v:window.APPV||''});
+  try{localStorage.setItem('de100rep',JSON.stringify(L.slice(-50)));}catch(e){}box.querySelector('.repn').value='';st.textContent='✓ 저장했어요. 「복사」를 눌러 보내 주세요 · Saved. Tap Copy to send it.';window.__repSaved=(window.__repSaved||0)+1;paint();};
+ paint();}
+/* ⏱ Guess first (trend #2): today's drama line played cold - pick the meaning in 10 s - then text + slow sound. Sound first. */
+function gfBind(d){var G=d.gf,box=$('.gfcard');if(!G||!box)return;var order=[0,1,2].sort(function(){return Math.random()-.5;}),tm=null,done=false;
+ box.querySelector('.gfch').innerHTML=order.map(function(k){return '<button class="big2 gfo" data-k="'+k+'" disabled>'+esc(G.ch[k])+'</button>';}).join('');
+ function reveal(k){if(done)return;done=true;clearInterval(tm);var ok=k===G.ok;window.__gfAns=ok?'right':(k==null?'time':'wrong');
+  $$('.gfo').forEach(function(b){b.disabled=true;b.classList.add(+b.dataset.k===G.ok?'tsright':'tsdim');if(k!=null&&+b.dataset.k===k&&!ok)b.classList.add('tswrong');});
+  box.querySelector('.gfrev').innerHTML='<div class="n2">'+(ok?'⭕ 맞아요! · Right!':k==null?'⏱ 시간 끝 · Time\'s up':'❌ 아쉬워요 · Not quite')+'</div><div class="en1">'+esc(G.who?G.who+': ':'')+esc(G.en)+'</div><div class="n2">'+esc(G.ko)+'</div><button class="big2 gfslow">🐢 천천히 듣기 · Slow</button>';
+  box.querySelector('.gfslow').onclick=function(){dePlay(G.a+'s.mp3',{mode:'slow',btn:box.querySelector('.gfslow')});};}
+ var go=box.querySelector('.gfgo');go.onclick=function(){if(done){return;}window.__gfPlays=(window.__gfPlays||0)+1;dePlay(G.a+'d.mp3',{label:'⏱ 먼저 맞혀 보기',btn:go,onend:function(){
+   $$('.gfo').forEach(function(b){b.disabled=false;});if(tm)return;var t=10,bar=box.querySelector('.gft');bar.textContent='⏱ '+t;tm=setInterval(function(){t--;bar.textContent='⏱ '+t;if(t<=0)reveal(null);},1000);}});};
+ $$('.gfo').forEach(function(b){b.onclick=function(){reveal(+b.dataset.k);};});}
+/* 🗣 My day in English (trend #7): 3 prompts, 60 s timer, no recording; model answer only after trying */
+function myBind(d){var box=$('.mycard');if(!box||!d.my)return;var i=0,tm=null;
+ function show(){clearInterval(tm);var P=d.my[i];box.querySelector('.myp').innerHTML='<div class="n2">'+(i+1)+' / '+d.my.length+'</div><div class="ko1">'+esc(P.ko)+'</div><div class="myt">⏱ 60</div><button class="big2 mygo">▶ 1분 말하기 시작 · Start 1 minute</button><div class="mym" hidden><div class="n2">예시 · Example</div><div class="en1">'+esc(P.en)+'</div></div>'+
+  '<button class="big2 mynx">'+(i<d.my.length-1?'다음 질문 · Next ▶':'✓ 끝 · Done')+'</button>';
+  box.querySelector('.mygo').onclick=function(){var t=60,el=box.querySelector('.myt');this.disabled=true;window.__myRun=(window.__myRun||0)+1;tm=setInterval(function(){t--;el.textContent='⏱ '+t;if(t<=0){clearInterval(tm);el.textContent='✓ 잘했어요! · Well done!';box.querySelector('.mym').hidden=false;}},1000);
+   setTimeout(function(){var m=box.querySelector('.mym');if(m)m.hidden=false;},15000);};
+  box.querySelector('.mynx').onclick=function(){clearInterval(tm);if(i<d.my.length-1){i++;show();}else{box.querySelector('.myp').innerHTML='<p class="inst">🎉 오늘도 영어로 말했어요! · You spoke English today!</p>';window.__myDone=1;}};}
+ show();}
 function checkScreen(n,i){var d=day(n);if(!d||!d.check||!d.check.length){location.hash='#/day/'+n;return;}i=i||0;var it=d.check[i],mine=null,last=i>=d.check.length-1;
  V.innerHTML=top('말하기 점검 · DAY '+n,'',['#/day/'+n,'Day '+n+' · 뒤로'])+'<div class="card ckc"><div class="k">'+(i+1)+' / '+d.check.length+'</div><p class="inst">한국어를 보고 영어로 말해 보세요.</p><div class="ko1">'+esc(it.ko)+'</div>'+
   '<button id="rec" class="big2 recb">🎤 녹음하기</button><button id="cmp" class="big2" hidden>▶ 내 목소리 → 원어민 소리</button><button id="see" class="big2">👀 영어 보기</button><div id="ans" class="en1" hidden>'+esc(it.en)+'</div><div id="rst" class="n2"></div>'+
@@ -395,7 +465,7 @@ function privNote(h){if(!((h[0]==='talk'&&h[1])||h[0]==='tr'||(h[0]==='call'&&h[
  if(localStorage.getItem('de100priv')!=='1'&&!document.querySelector('.privov'))privShow();},50);}
 function route(){try{stopAll();}catch(e){}try{window.deCallStop&&window.deCallStop();}catch(e){}try{window.deDramaStop&&window.deDramaStop();}catch(e){}stopRec();window.deNext=null;var h=location.hash.replace(/^#\/?/,'').split('/');
  if(aiRoute(h)&&!ageOK()){if(ageNo()){location.replace('#/');setTimeout(ageNoNote,100);return;}var back=h[0]==='tr'?'#/':(h[1]?'#/day/'+h[1]:'#/');home();ageGate(function(){route();},function(){location.replace(back);});return;}
- if(h[0]==='day'&&h[1])dayScreen(+h[1]);else if(h[0]==='talk'&&h[1])talkScreen(+h[1],h[2]);else if(h[0]==='drama'&&h[1]&&window.dramaScreen)window.dramaScreen(V,+h[1],'#/day/'+h[1],h[2]);else if(h[0]==='call'&&h[1]&&window.callScreen)window.callScreen(V,h[1]==='free'?0:+h[1],h[1]==='free','#/'+(h[1]==='free'?'':'day/'+h[1]));else if(h[0]==='ai'&&h[1])aiScreen(+h[1]);else if(h[0]==='check'&&h[1])checkScreen(+h[1]);else if(h[0]==='ck'&&h[1])ckScreen(+h[1]);else if(h[0]==='loop')loopScreen();else if(h[0]==='reply')replyScreen(h[1]!=null&&h[1]!==''?+h[1]:null);else if(h[0]==='install')install();else if(h[0]==='tr'&&window.interpScreen)window.interpScreen(V,h[1]==='prep'?'#/tr':h[1]?'#/day/'+h[1]:'#/',h[1]==='prep'?'prep':null);else home();privNote(h);
+ if(h[0]==='day'&&h[1])dayScreen(+h[1]);else if(h[0]==='talk'&&h[1])talkScreen(+h[1],h[2]);else if(h[0]==='drama'&&h[1]&&window.dramaScreen)window.dramaScreen(V,+h[1],'#/day/'+h[1],h[2]);else if(h[0]==='call'&&h[1]&&window.callScreen)window.callScreen(V,h[1]==='free'?0:+h[1],h[1]==='free','#/'+(h[1]==='free'?'':'day/'+h[1]));else if(h[0]==='ai'&&h[1])aiScreen(+h[1]);else if(h[0]==='check'&&h[1])checkScreen(+h[1]);else if(h[0]==='test'&&h[1])testScreen(+h[1]);else if(h[0]==='ck'&&h[1])ckScreen(+h[1]);else if(h[0]==='loop')loopScreen();else if(h[0]==='reply')replyScreen(h[1]!=null&&h[1]!==''?+h[1]:null);else if(h[0]==='install')install();else if(h[0]==='tr'&&window.interpScreen)window.interpScreen(V,h[1]==='prep'?'#/tr':h[1]?'#/day/'+h[1]:'#/',h[1]==='prep'?'prep':null);else home();privNote(h);
  ibar();trfab(h[0]);
  window.scrollTo(0,0);window.__route=location.hash||'#/';}
 window.addEventListener('hashchange',route);route();

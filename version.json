@@ -1,11 +1,19 @@
 {
- "version": "2026.12.02-5",
- "date": "2026-12-02",
+ "version": "2026.12.03-1",
+ "date": "2026-12-03",
  "notes_ko": [
-  "「매일 듣기 루프」: 소리만 듣는 차례에 돌아오면 문장 목록이 가려진 채로 이어져요."
+  "글자 크기를 세 가지로 고를 수 있어요: A 보통 · A+ 크게 · A++ 더 크게 (휴대폰에 저장).",
+  "Day마다 「🧪 시험 보기」: 힌트 없이 6문제(듣고 뜻 고르기 · 영어 순서대로 누르기), 최고 점수 저장.",
+  "Day 처음 「⏱ 10초 먼저 맞혀 보기」: 오늘 드라마 한 줄을 글자 없이 듣고 뜻을 골라요.",
+  "「🗣 내 하루를 영어로」: 질문 3개, 1분 타이머, 녹음 없이 소리 내어 말하기.",
+  "Day 맨 아래 「✏️ 틀린 곳 알리기」: 휴대폰에 메모로 저장하고, 복사해서 문자로 보낼 수 있어요."
  ],
  "notes_en": [
-  "Daily listen loop: coming back during a sound-only round keeps the text hidden."
+  "Text size: A, A+ or A++ (saved on your phone).",
+  "Test me: 6 questions per Day, no hints; your best score is kept.",
+  "Guess first: hear one drama line with no text, then pick its meaning.",
+  "My day in English: 3 prompts, a 1-minute timer, no recording.",
+  "Report a mistake: saved on your phone; copy it and send it by any messenger."
  ],
  "pdf": {
   "pastors": {
