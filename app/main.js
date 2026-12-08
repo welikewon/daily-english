@@ -20,7 +20,9 @@ function todayDay(){var p=prog();for(var i=0;i<D.length;i++)if(!p.done[D[i].id])
 /* ---------- install state ---------- */
 var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 var isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-var deferred=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;$$('.instbtn').forEach(function(b){b.hidden=false;});});
+var deferred=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;$$('.instbtn').forEach(function(b){b.hidden=false;});if(location.hash.indexOf('#/install')===0)install();});
+/* first open from the QR code (not yet on the home screen): show the one-button install screen once */
+try{if(!standalone&&!localStorage.getItem('de100inst')&&!localStorage.getItem('de100first')&&(!location.hash||location.hash==='#/')){localStorage.setItem('de100first','1');location.replace('#/install');}}catch(e){}
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* ---------- settings ---------- */
 var S=JSON.parse(localStorage.getItem('de100set')||'{"bg":true}');window.deKeepPlaying=!!S.bg;
