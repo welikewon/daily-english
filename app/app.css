@@ -29,7 +29,10 @@ body{font-size:18px;background:#F4F6FA}
 button,.go,.big2,.sbtn,a.app,.aback,.days a,.nolink,.help,.sug,.blk{min-height:56px;font-size:18px}
 #ibar{position:sticky;top:0;z-index:30;display:flex;gap:6px;background:#FFD43B;padding:8px;border-bottom:3px solid #C99A00}
 #ibar #ibtn{flex:1;background:#FFD43B;border:0;color:#2B2100;font-size:21px;font-weight:800;min-height:60px}
+.atop .hbtn button.hinst{background:#FFD43B!important;border:3px solid #C62F55!important;color:#2B2100!important;font-weight:800;animation:ipulse 1.6s ease-in-out infinite}.atop .hbtn button.hinst small{color:#2B2100!important}@media (prefers-reduced-motion:reduce){.atop .hbtn button.hinst{animation:none}}
 #ibar #ix{flex:0 0 60px;background:#fff8d6;border:2px solid #C99A00;border-radius:12px;font-size:22px}
+.instlead{background:#FFD43B;border:3px solid #C99A00;border-radius:16px;padding:14px;margin:8px 0 12px;text-align:center;font-size:24px;font-weight:800;color:#2B2100;line-height:1.35}.instlead span{display:block;font-size:18px;font-weight:700;margin-top:6px}
+#ibar #ibtn{animation:ipulse 1.6s ease-in-out infinite}@keyframes ipulse{50%{transform:scale(1.04)}}@media (prefers-reduced-motion:reduce){#ibar #ibtn{animation:none}}
 #idone{position:sticky;top:0;z-index:30;background:#1F8A45;color:#fff;font-size:20px;font-weight:700;padding:16px;text-align:center}
 .inst{font-size:21px;font-weight:700;color:#1F3A5F;line-height:1.5}
 .ckc .ko1{font-size:28px;font-weight:800;margin:10px 0 14px;line-height:1.4}.ckc .en1{font-size:24px;font-weight:700;color:#1F8A45;margin:10px 0}
