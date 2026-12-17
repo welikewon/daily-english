@@ -1,0 +1,55 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#1F3A5F">
+<title>영어로 말해요 · 웰컴 잉글리시</title>
+<link rel="stylesheet" href="aitalk.css?v=20261217f">
+</head><body>
+<header class="top"><button id="back" type="button" aria-label="뒤로">‹ 뒤로</button><div class="tt"><b id="scname">영어로 말해요</b><span id="who"></span></div></header>
+
+<section id="pick" hidden>
+  <h1>누구와 이야기할까요?</h1>
+  <p class="sub">대화 상대를 한 명 고르세요. 언제든 바꿀 수 있어요.</p>
+  <div id="pickgrid"></div>
+  <p class="note">말하기 버튼을 누르면 목소리가 글자로 바뀌기 위해 브라우저 회사로 보내져요. 이 앱은 목소리를 저장하지 않아요.</p>
+</section>
+
+<section id="talk" hidden>
+  <div id="face" data-mood="idle"></div>
+  <p id="intro" class="intro"></p>
+  <button id="startbtn" class="primary" type="button">▶ 시작하기</button>
+  <div id="linebox" hidden>
+    <p id="en" class="en"></p><p id="cs" class="cs"></p><p id="ko" class="ko"></p>
+  </div>
+  <div class="row small">
+    <button id="again" type="button">↻ 다시 듣기</button>
+    <button id="slow" type="button" aria-pressed="false">천천히</button>
+    <button id="tEn" type="button" aria-pressed="false">글 보기</button>
+    <button id="tKo" type="button" aria-pressed="false">뜻 보기</button>
+  </div>
+  <div id="youbox" hidden>
+    <p class="lab">내 차례 — 영어 순서</p>
+    <div id="bar"></div>
+    <p id="yourline" class="en you" hidden></p><p id="yourko" class="ko" hidden></p>
+    <p id="heard" class="heard"></p>
+  </div>
+  <p id="status" class="status" aria-live="polite"></p>
+  <div class="row mics">
+    <button id="help" type="button">도움</button>
+    <button id="mic" type="button" aria-label="말하기">🎤 말하기</button>
+    <button id="typeopen" type="button">쓰기</button>
+  </div>
+  <div id="typebox" hidden><input id="typed" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="영어로 써 보세요"><button id="typego" type="button">확인</button><button id="said" type="button">말했어요</button></div>
+  <p id="micnote" class="note">말하기 버튼을 누르면 목소리가 글자로 바뀌기 위해 브라우저 회사로 보내져요. 저장하지 않아요.</p>
+</section>
+
+<section id="end" hidden>
+  <h1>잘하셨어요!</h1>
+  <p id="endmsg" class="sub"></p>
+  <ol id="endlist"></ol>
+  <div class="row"><button id="redo" class="primary" type="button">한 번 더</button><button id="other" type="button">다른 상대 고르기</button></div>
+</section>
+
+<script src="chars.js?v=20261217f"></script>
+<script src="scenes/airport_checkin.js?v=20261217f"></script>
+<script src="aitalk.js?v=20261217f"></script>
+</body></html>
