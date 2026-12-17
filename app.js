@@ -39,10 +39,31 @@ function show(){var m=MODES[ST.mode]||MODES.single;bar.style.setProperty('--m',m
  document.body.classList.add('playing');
  if(ST.btn){ST.btn.classList.add('act');ST.btn.style.setProperty('--m',m[0]);}
  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:ST.label||m[1],artist:'웰컴 잉글리시 100'});navigator.mediaSession.playbackState='playing';}catch(e){}}}
+/* auto-center (owner 2026-12-04): keep the active item in the middle; skip if already in the middle 60%; pause 3 s after a manual scroll */
+var MAN=0;['touchmove','wheel'].forEach(function(t){window.addEventListener(t,function(){MAN=Date.now();},{passive:true});});
+window.addEventListener('keydown',function(e){if(/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End)$/.test(e.key))MAN=Date.now();});
+function deCenter(el){try{if(!el||!el.getBoundingClientRect||Date.now()-MAN<3000)return false;var r=el.getBoundingClientRect();if(!r.width&&!r.height)return false;
+ var vh=window.innerHeight||document.documentElement.clientHeight,t0=0,b0=vh,pb=document.getElementById('pbar');
+ if(pb&&document.body.classList.contains('playing')){var q=pb.getBoundingClientRect();if(q.height){if(q.top>vh/2)b0=Math.min(b0,Math.max(q.top,vh*0.4));else t0=Math.max(t0,Math.min(q.bottom,vh*0.6));}}
+ [].forEach.call(document.querySelectorAll('nav.bar,#ibar'),function(x){try{var cs=getComputedStyle(x);if(cs.position!=='sticky'&&cs.position!=='fixed')return;var q=x.getBoundingClientRect();if(!q.height)return;var bt=cs.position==='fixed'?q.bottom:(parseFloat(cs.top)||0)+q.height;if(cs.position==='fixed'&&q.top>vh/2)return;t0=Math.max(t0,Math.min(bt,vh*0.6));}catch(e){}});   /* sticky: where it sits once stuck (top + height), not where it is now */   /* sticky top toolbar (owner 2026-12-16): the item must sit BELOW it, never under it */
+ var h=b0-t0,mid=(r.top+r.bottom)/2;
+ if(r.height>h*0.6){if(r.top>=t0&&r.top<=t0+h*0.4)return false;mid=r.top-8+h/2;}   /* tall card: show its top instead of its middle */
+ else if(mid>=t0+h*0.2&&mid<=t0+h*0.8)return false;
+ var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ window.scrollTo({top:Math.max(0,(window.pageYOffset||document.documentElement.scrollTop)+mid-(t0+h/2)),behavior:rm?'auto':'smooth'});window.__centers=(window.__centers||0)+1;return true;}catch(e){return false;}}
+window.deCenter=deCenter;
+/* phone toolbar (owner 2026-12-16): short labels (English part hidden by CSS on narrow screens), extras under ⋯ */
+(function(){var nb=document.querySelector('nav.bar');if(!nb||nb.querySelector('.btog'))return;
+ [].forEach.call(nb.querySelectorAll('button,a'),function(b){var t=b.textContent,i=t.indexOf(' · ');if(i>0&&!b.children.length){b.setAttribute('aria-label',t);b.textContent=t.slice(0,i);var s=document.createElement('span');s.className='bl-en';s.textContent=t.slice(i);b.appendChild(s);}});
+ var ex=[].filter.call(nb.children,function(x){return !x.classList.contains('big');});if(!ex.length)return;
+ var t=document.createElement('button');t.type='button';t.className='btog';t.textContent='⋯';t.setAttribute('aria-label','더 보기 · More');t.setAttribute('aria-expanded','false');
+ t.onclick=function(){var o=nb.classList.toggle('open');t.setAttribute('aria-expanded',o?'true':'false');};
+ var w=document.createElement('span');w.className='bmore';ex.forEach(function(x){w.appendChild(x);});nb.appendChild(t);nb.appendChild(w);})();
+try{if(localStorage.getItem('de100hk')==='off')document.querySelectorAll('.hkd').forEach(function(x){x.hidden=true;});}catch(e){}   /* 한글 도움 off (Settings) also hides the web pages' sound hints */
 /* play(src, opts): MUST be called inside the tap handler */
 function play(src,o){stopAll();o=o||{};ST={mode:o.mode||'single',label:o.label,starts:o.starts||[],total:o.total||0,btn:o.btn,cards:o.cards||[],chunks:o.chunks||[],unit:o.unit||'',onend:o.onend,keep:!!o.keep};
  if(o.nextSeek){var prevNext=window.deNext,me=ST;ST.restoreNext=prevNext;window.deNext=function(){if(ST!==me)return;var k=idx();if(ST.starts[k+1]!=null){A.currentTime=ST.starts[k+1];tick();}};}
- A.src=src;A.currentTime=0;A.defaultPlaybackRate=A.playbackRate=o.rate||1;var p=A.play();window.__plays=(window.__plays||0)+1;
+ A.src=src;A.currentTime=0;A.defaultPlaybackRate=A.playbackRate=(o.rate||1)*(function(){try{return localStorage.getItem('de100older')==='1'?0.85:1;}catch(e){return 1;}})();   /* older-learner mode: 0.85x, pitch kept */var p=A.play();window.__plays=(window.__plays||0)+1;
  var mine=ST;if(p&&p.catch)p.catch(function(err){window.__playErr=String(err);if(ST===mine)stopAll();});
  show();tick();}
 window.dePlay=play;
@@ -53,7 +74,7 @@ function tick(){if(!ST)return;var k=idx();
  if(k>=0&&ST.k!==k){ST.k=k;
   var tg=ST.cards[Math.min(k,ST.cards.length-1)];
   ST.cards.forEach(function(c){if(c){c.classList.toggle('now',c===tg);c.style.setProperty('--m',(MODES[ST.mode]||MODES.single)[0]);}});
-  if(tg&&ST.cards.length>1){try{tg.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}}
+  if(tg)deCenter(tg);
   ST.chunks.forEach(function(c,i){c.classList.toggle('play',i===k);});}}
 A.addEventListener('timeupdate',tick);
 A.addEventListener('ended',function(){var cb=ST&&ST.onend;window.__ended=(window.__ended||0)+1;stopAll();if(cb){try{cb();}catch(e){}}});

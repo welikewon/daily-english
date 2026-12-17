@@ -50,6 +50,17 @@ nav.bar button.big{font-size:22px;min-height:60px}
 .motto{background:var(--gold);color:var(--navy);font-weight:800;border-radius:10px;padding:8px 12px;margin-top:10px;display:inline-block}
 .legend{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0} .legend .ch{font-size:18px}
 footer{text-align:center;color:#888;font-size:18px;padding:20px 10px}
+/* phone toolbar (owner 2026-12-16): one compact row, extras under ⋯, only the playing button while playing; items clear the sticky bar */
+nav.bar .bmore{display:contents} nav.bar .btog{display:none}
+.sent,.snd-i,.try,.step,.flip,.vb,.ln,.sait,.card{scroll-margin-top:72px}
+@media (max-width:600px){
+nav.bar{flex-wrap:nowrap;justify-content:flex-start;gap:4px;padding:4px 6px;overflow-x:auto}
+nav.bar .bl-en{display:none}
+nav.bar button,nav.bar button.big,nav.bar a.sajump,html.bigtext nav.bar button,html.bigtext nav.bar a.sajump{min-height:44px;font-size:15px;padding:4px 8px;white-space:nowrap;border-radius:999px;flex:0 0 auto}
+nav.bar .btog{display:inline-block;font-weight:800;min-width:40px}
+nav.bar .bmore{display:none} nav.bar.open{flex-wrap:wrap} nav.bar.open .bmore{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+body.playing nav.bar > :not(.act),body.playing nav.bar .bmore{display:none}
+}
 
 #pbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:60;min-height:64px;background:#fff;border-top:4px solid var(--m,#1F8A45);box-shadow:0 -3px 12px rgba(0,0,0,.18);
  padding:8px 10px calc(8px + env(safe-area-inset-bottom));align-items:center;gap:10px}
