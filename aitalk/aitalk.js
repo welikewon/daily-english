@@ -250,7 +250,7 @@ function finish(){
 
 /* ---------- wire up ---------- */
 document.addEventListener("DOMContentLoaded",function(){
-  $("#back").onclick=function(){stopSpeak();if(!$("#pick").hidden){if(document.referrer&&history.length>1)history.back();else location.href=APP==="2"?"../app2/":"../app/";}else renderPick();};
+  $("#back").onclick=function(){stopSpeak();if(!$("#pick").hidden){if(document.referrer&&history.length>1)history.back();else location.href=APP==="2"?(Q.get("ed")==="general"?"../app2/index_general.html":"../app2/"):"../app/";}else renderPick();};
   $("#startbtn").onclick=function(){this.hidden=true;$("#intro").hidden=true;
     try{if(!face.ctx)face.ctx=new (window.AudioContext||window.webkitAudioContext)();face.ctx.resume()}catch(e){}
     aiTurn();};
