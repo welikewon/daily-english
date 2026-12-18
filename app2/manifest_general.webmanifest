@@ -1,0 +1,28 @@
+{
+ "name": "웰컴 잉글리시 2 (일반판)",
+ "short_name": "웰컴영어 2 일반",
+ "start_url": "./index_general.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#1F3A5F",
+ "icons": [
+  {
+   "src": "../app/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "../app/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "../app/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "id": "./index_general.html"
+}
