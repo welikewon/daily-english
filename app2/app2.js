@@ -11,18 +11,24 @@ function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:
 function today(o){var d=new Date();d.setDate(d.getDate()+(o||0));return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function addDays(s,n){var p=s.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 var SET=ld('we2_set',{slow:false});
+/* adult mode (어른 모드, sample 12/18): bigger text and buttons (about 1.3x) + slower sound (0.85x); one switch in 더 하기, off by default */
+function adultApply(){try{document.documentElement.classList.toggle('adult',!!SET.adult);}catch(e){}}adultApply();
+function baseRate(){return (SET.slow||SET.adult)?0.85:1;}
 /* ---------- sound: one player for the whole app; native speed (1.0) unless 천천히 is on ---------- */
 var A=null,QID=0,SEQ=0;   /* QID: the one sound now playing; SEQ: a running list (stop() ends both) */
 function stopAudio(){QID++;if(A){try{A.pause();}catch(e){}}A=null;try{speechSynthesis.cancel();}catch(e){}}
 function stop(){SEQ++;stopAudio();}
-function play(src,rate,cb){stopAudio();var my=QID;if(!src){cb&&cb(false);return;}A=new Audio(src);A.playbackRate=rate||(SET.slow?0.85:1);A.preservesPitch=true;
+/* female -> male repeat (12/19): a book sentence clip sNN.mp3 is followed, 0.8 s later, by the same sentence in a US male voice (sNN_m.mp3) when the build linked one */
+var MALE={};Object.keys(W.days).forEach(function(d){(W.days[d].sentences||[]).forEach(function(s){if(s.a&&s.m)MALE[s.a]=s.m;});});
+function play(src,rate,cb){var m=src&&MALE[src];if(!m)return play1(src,rate,cb);play1(src,rate,function(ok){var q=QID;setTimeout(function(){if(q!==QID)return;play1(m,rate,function(){cb&&cb(ok);});},800);});}
+function play1(src,rate,cb){stopAudio();var my=QID;if(!src){cb&&cb(false);return;}A=new Audio(src);A.playbackRate=rate||baseRate();A.preservesPitch=true;
  A.onended=function(){if(my===QID)cb&&cb(true);};A.onerror=function(){if(my===QID)cb&&cb(false);};A.play().catch(function(){if(my===QID)cb&&cb(false);});window.__we2Plays=(window.__we2Plays||0)+1;}
 /* seq: items are 'src' or {src, en, rate, gap}; an item with no recording is read by the phone's American voice */
 function seq(list,gap,each,done){stop();var tok=++SEQ,i=0;(function nx(){if(tok!==SEQ)return;if(i>=list.length){done&&done();return;}var k=i++;each&&each(k);
  var x=list[k],o=typeof x==='string'?{src:x}:(x||{}),after=function(){if(tok!==SEQ)return;setTimeout(nx,o.gap||gap||400);};
  if(o.src)play(o.src,o.rate,after);else if(o.en)sayUS(o.en,after,o.rate);else after();})();}
 var NOVOICE=0;function noVoice(){NOVOICE=1;var sb=$('#sb');if(sb&&!$('.nv',sb))sb.insertAdjacentHTML('afterbegin','<p class="note nv">이 휴대폰에서는 미국 목소리를 낼 수 없어요. 「글 보기」를 눌러 눈으로 읽어 보세요.</p>');}
-function sayUS(t,cb,rate){var ss=window.speechSynthesis;if(!ss||typeof SpeechSynthesisUtterance==='undefined'){noVoice();setTimeout(function(){cb&&cb();},200);return;}stopAudio();var my=QID,u=new SpeechSynthesisUtterance(t);u.lang='en-US';var v=(ss.getVoices()||[]).filter(function(x){return /^en[-_]US/i.test(x.lang);});if(v[0])u.voice=v[0];u.rate=rate||(SET.slow?0.85:1);u.onend=function(){if(my===QID)cb&&cb();};u.onerror=u.onend;ss.speak(u);}
+function sayUS(t,cb,rate){var ss=window.speechSynthesis;if(!ss||typeof SpeechSynthesisUtterance==='undefined'){noVoice();setTimeout(function(){cb&&cb();},200);return;}stopAudio();var my=QID,u=new SpeechSynthesisUtterance(t);u.lang='en-US';var v=(ss.getVoices()||[]).filter(function(x){return /^en[-_]US/i.test(x.lang);});if(v[0])u.voice=v[0];u.rate=rate||baseRate();u.onend=function(){if(my===QID)cb&&cb();};u.onerror=u.onend;ss.speak(u);}
 function say(src,en,rate,cb){if(src)play(src,rate,cb);else sayUS(en,cb,rate);}   /* recording if we have it, else the phone's American voice */
 var TTSNOTE='<p class="note">원어민 소리를 준비하고 있어요. 그동안 ▶는 휴대폰 미국 목소리로 들려 드려요.</p>';
 /* ---------- progress + notes ---------- */
@@ -47,14 +53,16 @@ function cur(){var ks=Object.keys(W.days).map(Number).sort(function(a,b){return 
 function home(){top('웰컴 잉글리시 2');nav('home');var n=cur(),D=W.days[n],c=doneCount(n),due=dueNotes().length;
  V.innerHTML='<div class="card"><p class="sub">오늘 할 일 · 약 20분</p><h1>'+esc(D.toc)+'</h1><div class="bar"><i style="width:'+(c/8*100)+'%"></i></div><p class="sub">'+c+' / 8 단계</p>'+
   '<a class="go" href="#/day/'+n+'/'+Math.min(c+1,8)+'">'+(c===0?'▶ 1단계부터 시작':c<8?'▶ '+(c+1)+'단계 이어서':'✓ 오늘 끝! 다시 보기')+'</a>'+stepList(n)+'</div>'+
+  (D.teacher?'<div class="card"><h2>👩‍🏫 선생님과 말하기</h2><p class="sub">한국어 뜻을 듣고 3초 동안 영어로 말해 보세요. 그다음 원어민 두 사람(여자 → 남자)이 들려줘요. 약 '+Math.round(D.teacher.dur/60)+'분</p><button type="button" class="btn" id="tch">▶ 선생님과 말하기</button></div>':'')+(W.keep&&W.keep.length?'<div class="card"><h2>🎧 켜 두기</h2><p class="sub">집안일하면서 켜 두는 긴 듣기예요. 5일씩 묶었어요.</p><a class="btn" href="#/keep">켜 두기 목록</a></div>':'')+
   '<div class="card"><h2>🗣 AI와 영어로 말하기</h2><p class="sub">네 명 중 한 명을 골라 공항부터 대화해요.</p><a class="btn" href="../aitalk/index.html?app=2'+(GEN?'&ed=general':'')+'">대화 상대 고르기</a></div>'+
-  (due?'<div class="card"><h2>📒 오늘 복습할 내 문장 '+due+'개</h2><a class="btn" href="#/notes">복습하기</a></div>':'');}
+  (due?'<div class="card"><h2>📒 오늘 복습할 내 문장 '+due+'개</h2><a class="btn" href="#/notes">복습하기</a></div>':'');
+ var tb=$('#tch');if(tb)tb.onclick=function(){if(tb.dataset.on){stop();tb.dataset.on='';tb.textContent='▶ 선생님과 말하기';return;}tb.dataset.on='1';tb.textContent='■ 멈추기';play(D.teacher.src,null,function(){tb.dataset.on='';tb.textContent='▶ 선생님과 말하기';});};}
 function stepList(n){var p=prog()[n]||{};return '<ol class="steps">'+STEPS.map(function(s,i){var k=i+1;return '<li class="'+(p[k]?'done':'')+'"><a href="#/day/'+n+'/'+k+'"><span class="num">'+(p[k]?'✓':k)+'</span><span><b>'+esc(s[0])+'</b><br><span class="sub">'+esc(s[1])+'</span></span><span class="min">'+s[2]+'분</span></a></li>';}).join('')+'</ol>';}
 function stepFrame(n,k,body){var D=W.days[n],s=STEPS[k-1];top('Day '+n+' · '+k+'/8',k>1?'#/day/'+n+'/'+(k-1):'#/');nav('home');
  V.innerHTML='<p class="sub">'+esc(D.toc)+'</p><h1>'+k+'. '+esc(s[0])+'</h1><p class="sub">'+esc(s[1])+' · 약 '+s[2]+'분</p>'+
   '<div class="tog"><button type="button" id="slowt" aria-pressed="'+!!SET.slow+'">🐢 천천히 '+(SET.slow?'켜짐':'꺼짐')+'</button></div><div id="sb">'+body+'</div>'+
   '<button class="go" id="next">'+(k<8?'✓ 이 단계 끝 → '+(k+1)+'단계':'✓ 오늘 공부 끝')+'</button>';
- $('#slowt').onclick=function(){SET.slow=!SET.slow;sv('we2_set',SET);this.setAttribute('aria-pressed',SET.slow);this.textContent='🐢 천천히 '+(SET.slow?'켜짐':'꺼짐');if(A)A.playbackRate=SET.slow?0.85:1;};
+ $('#slowt').onclick=function(){SET.slow=!SET.slow;sv('we2_set',SET);this.setAttribute('aria-pressed',SET.slow);this.textContent='🐢 천천히 '+(SET.slow?'켜짐':'꺼짐');if(A)A.playbackRate=baseRate();};
  $('#next').onclick=function(){stop();stepDone(n,k);location.hash=k<8?'#/day/'+n+'/'+(k+1):'#/done/'+n;};}
 function capToggles(){return '<div class="tog"><button type="button" class="te" aria-pressed="false">글 보기</button><button type="button" class="tk" aria-pressed="false">뜻 보기</button></div>';}
 function bindCaps(root){var te=$('.te',root),tk=$('.tk',root);function f(b,sel){var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$$(sel,root).forEach(function(x){x.classList.toggle('hid',!on);});}
@@ -77,9 +85,33 @@ S[2]=function(n,D){var seen={},used={},pts=[];D.drama.lines.forEach(function(L){
 S[3]=function(n,D){var O=D.order,g=0;stepFrame(n,3,'<div class="card"><h2>① 칸 늘리기</h2><p class="sub">기본 문장에 칸을 하나씩 더해요. 영어는 「누가 → 한다 → 무엇 → 어디 → 언제」 순서예요.</p><div id="grow"></div><button class="btn sm" id="gnext">+ 칸 하나 더</button></div>'+
  '<div class="card"><h2>② '+(D.is_review?'지난 Day 꼴 모아 보기 ('+O.three.length+'개)':O.three.length+'형: 같은 꼴, 여러 모양')+'</h2>'+O.three.map(function(t){return '<div class="line"><b>'+esc(t.frame)+'</b>'+(t.from?' <small>Day '+t.from+'</small>':'')+' <span class="ko">'+esc(t.frame_ko)+'</span><div>'+blocks(t.blocks)+'</div><div class="ko">'+esc(t.ko)+'</div>'+'<button class="btn sm sa" data-a="'+esc(t.a||'')+'" data-en="'+esc(t.en)+'">▶ 듣기</button></div>';}).join('')+'</div>'+
  '<div class="card"><h2>③ 짧은 문장 + 연결 말 + 짧은 문장</h2><div>'+blocks(O.join.a)+'</div><div class="big">+ '+esc(O.join.connector)+' +</div><div>'+blocks(O.join.b)+'</div><p class="sub">→ 하나로</p><div>'+blocks(O.join.joined)+'</div></div>'+
- '<div class="card"><h2>④ 해 보기</h2>'+O.lets_try.map(function(t,i){return '<div class="line"><div class="ko">'+esc(t.ko)+'</div><button class="btn sm lt" data-i="'+i+'">영어 순서 보기</button><div class="lta hid">'+blocks(t.blocks)+'</div></div>';}).join('')+'</div>');
+ '<div class="card"><h2>④ 해 보기</h2>'+O.lets_try.map(function(t,i){return '<div class="line"><div class="ko">'+esc(t.ko)+'</div><button class="btn sm lt" data-i="'+i+'">영어 순서 보기</button><div class="lta hid">'+blocks(t.blocks)+'</div></div>';}).join('')+'</div>'+loopsCard(D));
  function gr(){$('#grow').innerHTML=O.grow.slice(0,g+1).map(function(b){return '<div>'+blocks(b)+'</div>';}).join('');$('#gnext').hidden=g>=O.grow.length-1;}gr();$('#gnext').onclick=function(){g++;gr();};
- $$('.sa').forEach(function(b){b.onclick=function(){say(b.dataset.a,b.dataset.en);};});$$('.lt').forEach(function(b){b.onclick=function(){b.nextElementSibling.classList.remove('hid');b.hidden=true;};});};
+ $$('.sa').forEach(function(b){b.onclick=function(){say(b.dataset.a,b.dataset.en);};});$$('.lt').forEach(function(b){b.onclick=function(){b.nextElementSibling.classList.remove('hid');b.hidden=true;};});loopsBind(D);};
+/* 다시 시작하는 영어 읽기 (restart reading guide, sample): letters -> sounds -> words -> our own Day sentences; Hangul help hidden unless switched on */
+function mk(w){return esc(w).replace(/(th|Th|f|F|v|V)/g,'<u class="mk">$1</u>');}
+function restart(){var X=window.WE2_RESTART;top('다시 읽기','#/');nav('restart');if(!X){V.innerHTML='<div class="card"><p class="note">준비 중이에요.</p></div>';return;}var hg=!!SET.hg;
+ V.innerHTML='<h1>'+esc(X.title)+'</h1>'+X.intro.map(function(p){return '<p class="sub">'+esc(p)+'</p>';}).join('')+
+ '<div class="tog"><button type="button" id="hgt" aria-pressed="'+hg+'">한글 소리 도움 '+(hg?'켜짐':'꺼짐')+'</button></div>'+
+ '<div class="card"><h2>입 모양이 다른 소리</h2><p class="sub">이 다섯 소리는 한국어에 없어요. 낱말 속 f·v·th에는 밑줄을 쳤어요.</p>'+Object.keys(X.marks).map(function(k){return '<div class="line"><b class="mkb">'+esc(k)+'</b> '+esc(X.marks[k])+'</div>';}).join('')+'</div>'+
+ '<div class="card"><h2>① 글자와 첫소리</h2><p class="sub">글자를 누르면 낱말을 들려줘요.</p><div class="abc">'+X.letters.map(function(L){return '<button type="button" class="abt" data-w="'+esc(L.w)+'"><b>'+esc(L.U)+esc(L.l)+'</b>'+(L.m?'<i class="mkb">'+esc(L.m)+'</i>':'')+'<span>'+mk(L.w)+'</span><small class="hg'+(hg?'':' hid')+'">'+esc(L.k)+'</small></button>';}).join('')+'</div></div>'+
+ '<div class="card"><h2>② 짧은 모음 다섯</h2>'+X.vowels.map(function(v){return '<div class="line"><b class="big">'+esc(v[0])+'</b> <small class="hg'+(hg?'':' hid')+'">'+esc(v[1])+'</small> '+v[2].map(function(w){return '<button type="button" class="btn sm wd" data-w="'+esc(w)+'">'+mk(w)+'</button>';}).join(' ')+'</div>';}).join('')+'</div>'+
+ '<div class="card"><h2>③ 두 글자가 한 소리</h2>'+X.pairs.map(function(v){return '<div class="line"><b class="big">'+mk(v[0])+'</b> <small class="hg'+(hg?'':' hid')+'">'+esc(v[1])+'</small> '+v[2].map(function(w){return '<button type="button" class="btn sm wd" data-w="'+esc(w)+'">'+mk(w)+'</button>';}).join(' ')+'</div>';}).join('')+'</div>'+
+ '<div class="card"><h2>④ 우리 책 문장 읽기</h2><p class="sub">낱말을 하나씩 눌러 읽고, ▶로 문장 전체를 들어 보세요.</p>'+X.sent.map(function(s,i){return '<div class="line"><div>'+s.en.split(' ').map(function(w){return '<button type="button" class="btn sm wd" data-w="'+esc(w.replace(/[.,?!]/g,''))+'">'+mk(w)+'</button>';}).join(' ')+'</div><div class="ko">'+esc(s.ko)+' <small>(Day '+s.day+')</small></div><button type="button" class="btn sm sa" data-a="'+esc(s.a)+'" data-en="'+esc(s.en)+'">▶ 문장 듣기</button></div>';}).join('')+'</div>';
+ $$('.abt,.wd').forEach(function(b){b.onclick=function(){sayUS(b.dataset.w);};});$$('.sa').forEach(function(b){b.onclick=function(){say(b.dataset.a,b.dataset.en);};});
+ $('#hgt').onclick=function(){SET.hg=!SET.hg;sv('we2_set',SET);var on=!!SET.hg;this.setAttribute('aria-pressed',on);this.textContent='한글 소리 도움 '+(on?'켜짐':'꺼짐');$$('.hg').forEach(function(x){x.classList.toggle('hid',!on);});};}
+/* 켜 두기 (leave-it-on): 5 Days per file; round 1 listen, round 2 say it aloud; chapter = Day */
+function mmss(t){t=Math.round(t);return Math.floor(t/60)+':'+('0'+t%60).slice(-2);}
+function keep(){top('켜 두기','#/');nav('more');var K=W.keep||[];
+ V.innerHTML='<h1>🎧 켜 두기</h1><p class="sub">Day마다 두 바퀴예요. 첫째 바퀴는 편하게 듣고, 둘째 바퀴는 한국어를 듣고 먼저 영어로 소리 내어 말해 보세요.</p>'+(K.length?'':'<div class="card"><p class="note">준비 중이에요.</p></div>')+
+ K.map(function(k,i){return '<div class="card"><h2>Day '+k.days[0]+'–'+k.days[1]+'</h2><p class="sub">전체 '+mmss(k.dur)+'</p><div class="row"><button type="button" class="btn sm kp" data-i="'+i+'" data-t="0">▶ 처음부터</button><button type="button" class="btn sm kst">■ 멈추기</button></div>'+
+ k.ch.map(function(c){return '<button type="button" class="btn sm kp" data-i="'+i+'" data-t="'+c[1]+'">Day '+c[0]+' · '+mmss(c[1])+'</button>';}).join(' ')+'</div>';}).join('');
+ $$('.kp').forEach(function(b){b.onclick=function(){var k=K[+b.dataset.i],t=+b.dataset.t;play(k.src,null,null);var a=A;if(a&&t){var go=function(){try{a.currentTime=t;}catch(e){}};if(a.readyState>0)go();else a.addEventListener('loadedmetadata',go);}};});
+ $$('.kst').forEach(function(b){b.onclick=function(){stop();};});}
+/* ⑤ one pattern, two loops (sample): same frame, only the WHERE word changes; loop 1 church, loop 2 mission trip / outings */
+function loopsCard(D){var X=D.loops;if(!X)return '';return '<div class="card" id="loops"><h2>⑤ 한 꼴, 두 바퀴</h2><p class="sub"><b>'+esc(X.frame)+'</b> '+esc(X.frame_ko)+' — 어디(주황 칸)만 바꿔 가며 말해요.</p>'+
+ X.loops.map(function(L,j){return '<h3>'+esc(L.title)+'</h3><button class="btn sm lp" data-j="'+j+'">▶ 차례로 듣고 따라 하기</button>'+L.lines.map(function(t){return '<div class="line"><div>'+blocks(t.blocks)+'</div><div class="ko">'+esc(t.ko)+'</div><button class="btn sm sa" data-a="'+esc(t.a||'')+'" data-en="'+esc(t.en)+'">▶ 듣기</button></div>';}).join('');}).join('')+'</div>';}
+function loopsBind(D){var X=D.loops;if(!X)return;$$('.lp').forEach(function(b){b.onclick=function(){var L=X.loops[+b.dataset.j].lines,i=0,my=++SEQ;(function nx(){if(my!==SEQ||i>=L.length)return;var t=L[i++];say(t.a,t.en,null,function(){setTimeout(function(){if(my===SEQ)nx();},2500);});})();};});}
 /* 4 덩어리 따라 말하기 (learner's lines from the drama) */
 var REC=null;
 S[4]=function(n,D){var L=D.drama.lines.filter(function(x){return x.me&&x.ch&&x.ch.length;}).slice(0,6);
@@ -137,7 +169,7 @@ S[8]=function(n,D){var R=D.review,due=dueNotes();stepFrame(n,8,'<div class="card
  var list=R.map(function(x){return {ko:x.ko,en:x.en,a:x.a};}).concat(due.map(function(x){return {ko:x.ko,en:x.en,a:null,note:1};})),i=0,my;
  $('#ego').onclick=function(){$('#est').hidden=false;stop();var tok=++SEQ;i=0;(function nx(){if(tok!==SEQ)return;if(i>=list.length){$('#eko').textContent='✓ 복습 끝';$('#een').classList.add('hid');$('#est').hidden=true;window.__we2Ears=1;return;}
   var x=list[i++];if(x.note)markRev(x.en);$('#eko').textContent=x.ko;$('#een').classList.add('hid');$('#een').textContent=x.en;setTimeout(function(){if(tok!==SEQ)return;$('#een').classList.remove('hid');
-   var two=function(k){if(tok!==SEQ)return;if(k>=2){setTimeout(nx,900);return;}say(x.a,x.en,1,function(){if(tok!==SEQ)return;setTimeout(function(){two(k+1);},700);});};two(0);},3000);})();};
+   var two=function(k){if(tok!==SEQ)return;if(k>=(MALE[x.a]?1:2)){setTimeout(nx,900);return;}say(x.a,x.en,1,function(){if(tok!==SEQ)return;setTimeout(function(){two(k+1);},700);});};two(0);},3000);})();};
  $('#est').onclick=function(){stop();this.hidden=true;};};
 function done(n){top('Day '+n+' 끝','#/');nav('home');V.innerHTML='<div class="card"><p class="big">🎉 오늘 20분 끝!</p><p>'+esc(W.days[n].toc)+'</p><a class="go" href="../aitalk/index.html?app=2'+(GEN?'&ed=general':'')+'">🗣 AI와 더 말해 보기</a><a class="btn" href="#/">홈으로</a></div>';}
 function index(){top('장면 목차','#/');nav('index');var ready=W.days;
@@ -148,12 +180,13 @@ function notesScr(){top('내 영어 노트','#/');nav('notes');var L=notes(),due
   '<div class="card"><h2>전체 '+L.length+'개</h2>'+(L.length?L.slice().reverse().map(cardN).join(''):'<p class="note">공부하다가 ⭐ 를 누르면 여기에 모여요.</p>')+'</div>';
  $$('.nrev').forEach(function(b){b.onclick=function(){b.previousElementSibling.classList.remove('hid');markRev(b.dataset.en);sayUS(b.dataset.en);b.textContent='▶ 다시 듣기';};});}
 function cardN(x){return '<div class="line"><div class="ko">'+esc(x.ko||'(뜻 없음)')+'</div><div class="en hid">'+esc(x.en)+'</div><button class="btn sm nrev" data-en="'+esc(x.en)+'">영어 보기 · 듣기</button><span class="note">'+esc(x.from)+' · '+esc(x.added)+'</span></div>';}
-function more(){top('더 하기','#/');nav('more');V.innerHTML='<div class="card"><h2>1권 앱 기능 (그대로 있어요)</h2><p class="sub">드라마 · 바로 통역 · AI 전화 · 모든 예문 따라 말하기 · 막혔을 때 · 복습 카드는 1권 앱에서 계속 쓸 수 있어요.</p><a class="btn" href="../app/">웰컴 잉글리시 1권 앱 열기</a></div>'+
+function more(){top('더 하기','#/');nav('more');V.innerHTML='<div class="card"><h2>👓 어른 모드</h2><p class="sub">글씨와 버튼을 크게, 소리를 조금 천천히(0.85배) 들려 드려요. 이 폰에만 기억돼요.</p><button type="button" class="btn" id="adultt" aria-pressed="'+!!SET.adult+'">어른 모드 '+(SET.adult?'켜짐':'꺼짐')+'</button></div>'+'<div class="card"><h2>1권 앱 기능 (그대로 있어요)</h2><p class="sub">드라마 · 바로 통역 · AI 전화 · 모든 예문 따라 말하기 · 막혔을 때 · 복습 카드는 1권 앱에서 계속 쓸 수 있어요.</p><a class="btn" href="../app/">웰컴 잉글리시 1권 앱 열기</a></div>'+
  '<div class="card"><h2>🗣 AI와 말하기</h2><a class="btn" href="../aitalk/index.html?app=2'+(GEN?'&ed=general':'')+'">대화 상대 고르기</a></div>'+
- (GEN?'':'<div class="card"><h2>소그룹(구역·셀) 리더 화면</h2><p class="note">원하는 교회만 켜는 기능이에요. 준비 중.</p></div>');}
+ (GEN?'':'<div class="card"><h2>소그룹(구역·셀) 리더 화면</h2><p class="note">원하는 교회만 켜는 기능이에요. 준비 중.</p></div>');
+ var at=$('#adultt');if(at)at.onclick=function(){SET.adult=!SET.adult;sv('we2_set',SET);adultApply();this.setAttribute('aria-pressed',!!SET.adult);this.textContent='어른 모드 '+(SET.adult?'켜짐':'꺼짐');if(A)A.playbackRate=baseRate();};}
 function route(){stop();var h=location.hash||'#/',m;window.scrollTo(0,0);
  if((m=h.match(/^#\/day\/(\d+)\/(\d)$/))&&W.days[m[1]]&&S[m[2]])return S[m[2]](+m[1],W.days[m[1]]);
- if((m=h.match(/^#\/done\/(\d+)$/)))return done(+m[1]);if(h==='#/index')return index();if(h==='#/notes')return notesScr();if(h==='#/more')return more();home();}
+ if((m=h.match(/^#\/done\/(\d+)$/)))return done(+m[1]);if(h==='#/index')return index();if(h==='#/notes')return notesScr();if(h==='#/more')return more();if(h==='#/restart')return restart();if(h==='#/keep')return (W.keep&&W.keep.length)?keep():home();home();}
 window.addEventListener('hashchange',route);route();
 document.getElementById('upg').onclick=function(){if(window.WEUpgrade)WEUpgrade.run('2');else location.reload();};
 if(window.WEUpgrade)WEUpgrade.after('2');
