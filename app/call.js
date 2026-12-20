@@ -79,7 +79,7 @@ window.callScreen=function(V,n,free,back){stop();
  /* missions: ticked when every word of one key group (or an accepted line) is heard */
  function showMis(c){var m=$('#cmis');if(!c.mis.length){m.hidden=true;return;}m.hidden=false;m.innerHTML='<b>🎯 오늘의 미션 · Missions</b>'+c.mis.map(function(x,i){return '<div class="cm" data-i="'+i+'"><span class="ck">☐</span> '+esc(x.goal_ko||'')+'<div class="n2">'+esc(x.say_en||'')+'</div></div>';}).join('');}
  function sim(a,b){var A={},B={},n=0,u=0,k;a.forEach(function(x){A[x]=1;});b.forEach(function(x){B[x]=1;});for(k in A){u++;if(B[k])n++;}for(k in B)if(!A[k])u++;return u?n/u:0;}
- /* r1 rule: tick only if a key group is fully heard AND the line is closer to an accepted answer than to Jake's line AND negation agrees with the model line */
+ /* rule: tick only if a key group is fully heard AND the line is closer to an accepted answer than to Jake's line AND negation agrees with the model line */
  var NEG=/^(not|no|never|don't|doesn't|didn't|can't|cannot|won't|isn't|aren't|wasn't|weren't|haven't|hasn't|shouldn't|wouldn't|couldn't|nothing|nobody)$/;
  function neg(w){return w.some(function(x){return NEG.test(x);});}
  function tick(c,said){if(!c.mis.length)return;var w=norm(said),ai=c.ai.filter(Boolean),pw=norm(ai[ai.length-1]||'');c.mis.forEach(function(x,i){if(x.done)return;

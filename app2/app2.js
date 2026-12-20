@@ -1,5 +1,5 @@
 /* Welcome English 2 (Days 31-65) — 「오늘 할 일」 = the 20-minute 8-step Day.
-   Storage (this phone only): we2_prog (steps done), we2_notes (내 영어 노트), we2_set (slow / name). Book-1 keys de100* are never touched. */
+   Storage (this phone only): we2_prog (steps done), we2_notes (내 영어 노트), we2_set (slow / name). Book-1 keys de100* are never written here; 바로 통역 (tr.html, the book-1 interpreter) keeps its own de100* keys and reads the shared 18+ answer (de100age). */
 (function(){var GEN=window.WE2_ED==='general';
 var W=window.WE2||{titles:[],days:{}},V=document.getElementById('view');
 var STEPS=[['소리 먼저','글자 없이 오늘 드라마 듣기',2],['소리 원리','오늘의 소리 변화 하나',2],['어순 칸','색깔 칸 · 꼴 바꾸기 · 칸 늘리기',4],['덩어리 따라 말하기','0.85배 → 원래 빠르기 · 녹음 비교',3],
@@ -11,13 +11,19 @@ function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:
 function today(o){var d=new Date();d.setDate(d.getDate()+(o||0));return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function addDays(s,n){var p=s.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 var SET=ld('we2_set',{slow:false});
+try{if(W.ai_url)localStorage.setItem('we2_ai_url',W.ai_url);}catch(e){}
+/* 바로 통역 lives on its own page (tr.html) so the book-1 interpreter keeps its own look; hidden when this phone answered 「No」 to 18+ */
+function trHref(){return 'tr.html'+(GEN?'?ed=general':'')+'#/tr';}
+function aiNo(){try{return localStorage.getItem('de100age')==='n';}catch(e){return false;}}
+function trCard(){return aiNo()?'':'<a class="card trcard" href="'+trHref()+'"><b>🗣 바로 통역</b><span>한국어 ↔ English · 누르고 바로 말하세요</span><small>📷 글자 찍어 번역 · 👥 마주 보기 · 📖 자주 쓰는 말 · 📝 말할 내용 준비</small></a>';}
+function trFab(){var f=document.getElementById('trfab'),h=location.hash||'#/';if(aiNo()){if(f)f.hidden=true;document.body.classList.remove('hasfab');return;}if(!f){f=document.createElement('a');f.id='trfab';f.textContent='🗣 통역';document.body.appendChild(f);}f.href=trHref();f.hidden=(h==='#/'||h==='#'||h==='#/more'||!!(window.WE2T3&&WE2T3.owns(h)));document.body.classList.toggle('hasfab',!f.hidden);}
 /* adult mode (어른 모드, sample 12/18): bigger text and buttons (about 1.3x) + slower sound (0.85x); one switch in 더 하기, off by default */
 function adultApply(){try{document.documentElement.classList.toggle('adult',!!SET.adult);}catch(e){}}adultApply();
 function baseRate(){return (SET.slow||SET.adult)?0.85:1;}
 /* ---------- sound: one player for the whole app; native speed (1.0) unless 천천히 is on ---------- */
 var A=null,QID=0,SEQ=0;   /* QID: the one sound now playing; SEQ: a running list (stop() ends both) */
 function stopAudio(){QID++;if(A){try{A.pause();}catch(e){}}A=null;try{speechSynthesis.cancel();}catch(e){}}
-function stop(){SEQ++;stopAudio();}
+function stop(){SEQ++;stopAudio();clearInterval(window.__we2tm);if(window.WE2T)WE2T.stop();}
 /* female -> male repeat (12/19): a book sentence clip sNN.mp3 is followed, 0.8 s later, by the same sentence in a US male voice (sNN_m.mp3) when the build linked one */
 var MALE={};Object.keys(W.days).forEach(function(d){(W.days[d].sentences||[]).forEach(function(s){if(s.a&&s.m)MALE[s.a]=s.m;});});
 function play(src,rate,cb){var m=src&&MALE[src];if(!m)return play1(src,rate,cb);play1(src,rate,function(ok){var q=QID;setTimeout(function(){if(q!==QID)return;play1(m,rate,function(){cb&&cb(ok);});},800);});}
@@ -52,7 +58,7 @@ function nav(t){$$('.bottom a').forEach(function(a){a.classList.toggle('on',a.da
 function cur(){var ks=Object.keys(W.days).map(Number).sort(function(a,b){return a-b;});for(var i=0;i<ks.length;i++)if(doneCount(ks[i])<8)return ks[i];return ks[ks.length-1]||31;}
 function home(){top('웰컴 잉글리시 2');nav('home');var n=cur(),D=W.days[n],c=doneCount(n),due=dueNotes().length;
  V.innerHTML='<div class="card"><p class="sub">오늘 할 일 · 약 20분</p><h1>'+esc(D.toc)+'</h1><div class="bar"><i style="width:'+(c/8*100)+'%"></i></div><p class="sub">'+c+' / 8 단계</p>'+
-  '<a class="go" href="#/day/'+n+'/'+Math.min(c+1,8)+'">'+(c===0?'▶ 1단계부터 시작':c<8?'▶ '+(c+1)+'단계 이어서':'✓ 오늘 끝! 다시 보기')+'</a>'+stepList(n)+'</div>'+
+  '<a class="go" href="#/day/'+n+'/'+Math.min(c+1,8)+'">'+(c===0?'▶ 1단계부터 시작':c<8?'▶ '+(c+1)+'단계 이어서':'✓ 오늘 끝! 다시 보기')+'</a>'+stepList(n)+'</div>'+trCard()+
   (D.teacher?'<div class="card"><h2>👩‍🏫 선생님과 말하기</h2><p class="sub">한국어 뜻을 듣고 3초 동안 영어로 말해 보세요. 그다음 원어민 두 사람(여자 → 남자)이 들려줘요. 약 '+Math.round(D.teacher.dur/60)+'분</p><button type="button" class="btn" id="tch">▶ 선생님과 말하기</button></div>':'')+(W.keep&&W.keep.length?'<div class="card"><h2>🎧 켜 두기</h2><p class="sub">집안일하면서 켜 두는 긴 듣기예요. 5일씩 묶었어요.</p><a class="btn" href="#/keep">켜 두기 목록</a></div>':'')+
   '<div class="card"><h2>🗣 AI와 영어로 말하기</h2><p class="sub">네 명 중 한 명을 골라 공항부터 대화해요.</p><a class="btn" href="../aitalk/index.html?app=2'+(GEN?'&ed=general':'')+'">대화 상대 고르기</a></div>'+
   (due?'<div class="card"><h2>📒 오늘 복습할 내 문장 '+due+'개</h2><a class="btn" href="#/notes">복습하기</a></div>':'');
@@ -129,7 +135,7 @@ S[5]=function(n,D){var P=D.speak,i=0,tm=null;stepFrame(n,5,'<div class="card" id
  function card(){clearInterval(tm);if(i>=P.length){$('#sp').innerHTML='<p class="big">🎉 '+P.length+'문장 끝!</p><button class="btn" id="again">다시 하기</button>';$('#again').onclick=function(){i=0;card();};window.__we2Speak=1;return;}
   var x=P[i],t=3;$('#sp').innerHTML='<p class="sub">'+(i+1)+' / '+P.length+' · 한국어를 보고 3초 안에 영어로 말해 보세요.</p><p class="big">'+esc(x.ko)+'</p><p class="cd" id="cd">3</p><div id="ans" class="hid"><p class="en big">'+esc(x.en)+'</p>'+(x.a?'':'<p class="note">원어민 소리 준비 중 — 휴대폰 미국 목소리로 들려 드려요</p>')+'<button class="btn sm" id="rep">▶ 다시 듣기</button>'+noteBtn(x.en,x.ko,'Day '+n)+'<button class="go" id="nx">다음 →</button></div><button class="btn" id="skip">바로 답 보기</button>';
   function show(){clearInterval(tm);$('#cd').hidden=true;$('#skip').hidden=true;$('#ans').classList.remove('hid');var go=function(){if(x.a)play(x.a);else sayUS(x.en);};go();$('#rep').onclick=go;$('#nx').onclick=function(){i++;card();};}
-  tm=setInterval(function(){t--;if(t<=0)show();else $('#cd').textContent=t;},1000);$('#skip').onclick=show;}
+  tm=window.__we2tm=setInterval(function(){if(!document.getElementById('cd')){clearInterval(tm);return;}t--;if(t<=0)show();else $('#cd').textContent=t;},1000);$('#skip').onclick=show;}
  card();};
 /* 6 대화 → 영어로만 */
 S[6]=function(n,D){var L=D.dialogue.lines;stepFrame(n,6,'<div class="card"><p>'+esc(D.dialogue.setting)+'</p><div class="tog"><button type="button" id="dm1" aria-pressed="true">① 뜻과 함께</button><button type="button" id="dm2" aria-pressed="false">② 영어로만</button></div>'+
@@ -180,11 +186,12 @@ function notesScr(){top('내 영어 노트','#/');nav('notes');var L=notes(),due
   '<div class="card"><h2>전체 '+L.length+'개</h2>'+(L.length?L.slice().reverse().map(cardN).join(''):'<p class="note">공부하다가 ⭐ 를 누르면 여기에 모여요.</p>')+'</div>';
  $$('.nrev').forEach(function(b){b.onclick=function(){b.previousElementSibling.classList.remove('hid');markRev(b.dataset.en);sayUS(b.dataset.en);b.textContent='▶ 다시 듣기';};});}
 function cardN(x){return '<div class="line"><div class="ko">'+esc(x.ko||'(뜻 없음)')+'</div><div class="en hid">'+esc(x.en)+'</div><button class="btn sm nrev" data-en="'+esc(x.en)+'">영어 보기 · 듣기</button><span class="note">'+esc(x.from)+' · '+esc(x.added)+'</span></div>';}
-function more(){top('더 하기','#/');nav('more');V.innerHTML='<div class="card"><h2>👓 어른 모드</h2><p class="sub">글씨와 버튼을 크게, 소리를 조금 천천히(0.85배) 들려 드려요. 이 폰에만 기억돼요.</p><button type="button" class="btn" id="adultt" aria-pressed="'+!!SET.adult+'">어른 모드 '+(SET.adult?'켜짐':'꺼짐')+'</button></div>'+'<div class="card"><h2>1권 앱 기능 (그대로 있어요)</h2><p class="sub">드라마 · 바로 통역 · AI 전화 · 모든 예문 따라 말하기 · 막혔을 때 · 복습 카드는 1권 앱에서 계속 쓸 수 있어요.</p><a class="btn" href="../app/">웰컴 잉글리시 1권 앱 열기</a></div>'+
- '<div class="card"><h2>🗣 AI와 말하기</h2><a class="btn" href="../aitalk/index.html?app=2'+(GEN?'&ed=general':'')+'">대화 상대 고르기</a></div>'+
+function more(){top('더 하기','#/');nav('more');V.innerHTML=trCard()+'<div class="card"><h2>👓 어른 모드</h2><p class="sub">글씨와 버튼을 크게, 소리를 조금 천천히(0.85배) 들려 드려요. 이 폰에만 기억돼요.</p><button type="button" class="btn" id="adultt" aria-pressed="'+!!SET.adult+'">어른 모드 '+(SET.adult?'켜짐':'꺼짐')+'</button></div>'+'<div class="card"><h2>1권 드라마</h2><p class="sub">1권의 드라마와 복습 카드는 1권 앱에서 볼 수 있어요. '+(aiNo()?'막혔을 때·모든 예문 같은 도구는':'통역·AI 대화·막혔을 때·모든 예문 같은 도구는')+' 이 앱의 「도구」(홈 · 도구 더 보기)에 있어요.</p><a class="btn" href="../app/">1권 앱 열기</a></div>'+
+ (aiNo()?'':'<div class="card"><h2>🗣 AI와 말하기</h2><a class="btn" href="../aitalk/index.html?app=2'+(GEN?'&ed=general':'')+'">대화 상대 고르기</a></div>')+
  (GEN?'':'<div class="card"><h2>소그룹(구역·셀) 리더 화면</h2><p class="note">원하는 교회만 켜는 기능이에요. 준비 중.</p></div>');
  var at=$('#adultt');if(at)at.onclick=function(){SET.adult=!SET.adult;sv('we2_set',SET);adultApply();this.setAttribute('aria-pressed',!!SET.adult);this.textContent='어른 모드 '+(SET.adult?'켜짐':'꺼짐');if(A)A.playbackRate=baseRate();};}
-function route(){stop();var h=location.hash||'#/',m;window.scrollTo(0,0);
+function route(){var h0=location.hash||'#/';if(window.WE2T&&WE2T.owns(h0)){stop();window.scrollTo(0,0);setTimeout(trFab,0);if(WE2T.route(h0,V,{top:top,nav:nav}))return;}route0();if(window.WE2T)WE2T.after(h0,V);}
+function route0(){stop();var h=location.hash||'#/',m;window.scrollTo(0,0);setTimeout(trFab,0);
  if((m=h.match(/^#\/day\/(\d+)\/(\d)$/))&&W.days[m[1]]&&S[m[2]])return S[m[2]](+m[1],W.days[m[1]]);
  if((m=h.match(/^#\/done\/(\d+)$/)))return done(+m[1]);if(h==='#/index')return index();if(h==='#/notes')return notesScr();if(h==='#/more')return more();if(h==='#/restart')return restart();if(h==='#/keep')return (W.keep&&W.keep.length)?keep():home();home();}
 window.addEventListener('hashchange',route);route();
