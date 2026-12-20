@@ -46,3 +46,10 @@ h1{font-size:24px;margin:10px 0 4px;color:var(--navy)}.sub{margin:0 0 10px;color
 #typebox:not([hidden]){display:flex}
 #endlist{padding-left:20px}#endlist li{margin:8px 0}#endlist b{display:block;color:var(--navy)}#endlist span{display:block;color:#444;font-size:16px}#endlist button{margin-top:4px;min-height:40px}
 [hidden]{display:none!important}
+
+/* speaking: calm glow ring + sound bars under the picture (no face cut-outs) */
+#face{box-shadow:0 6px 20px rgba(0,0,0,.12),0 0 0 calc(2px + var(--amp,0) * 9px) rgba(31,138,69,calc(var(--amp,0) * .45))}
+#wave{display:flex;justify-content:center;align-items:center;gap:6px;height:30px;margin:8px 0 0;opacity:calc(.25 + var(--amp,0) * .75)}
+#wave i{display:block;width:7px;border-radius:4px;background:var(--green);height:calc(5px + var(--amp,0) * 22px)}
+#wave i:nth-child(2),#wave i:nth-child(4){height:calc(5px + var(--amp,0) * 15px)}
+#wave i:nth-child(1),#wave i:nth-child(5){height:calc(4px + var(--amp,0) * 8px)}
