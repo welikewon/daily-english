@@ -190,5 +190,24 @@ function route(){stop();var h=location.hash||'#/',m;window.scrollTo(0,0);
 window.addEventListener('hashchange',route);route();
 document.getElementById('upg').onclick=function(){if(window.WEUpgrade)WEUpgrade.run('2');else location.reload();};
 if(window.WEUpgrade)WEUpgrade.after('2');
+/* 홈 화면에 추가: Android/Chrome/Edge use the install prompt; iPhone/iPad Safari get a short guide (closing it is remembered). Hidden when already installed. */
+var DIP=null,INSTALLED=false;
+function standalone(){try{return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}catch(e){return false;}}
+function isIOSSafari(){var u=navigator.userAgent||'';var ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);return ios&&/Safari/.test(u)&&!/CriOS|FxiOS|EdgiOS|OPiOS|KAKAOTALK|NAVER|Line\/|Instagram|FBAN|FBAV|DaumApps|whale/i.test(u);}
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+var SHARE_SVG='<svg class="shr" viewBox="0 0 24 24" width="26" height="26" aria-label="공유 버튼" role="img"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function onHome(){var h=location.hash;return h===''||h==='#'||h==='#/';}
+function instCard(){var o=document.getElementById('inst');if(o)o.parentNode.removeChild(o);if(INSTALLED||standalone()||!onHome())return;var h='';
+ if(DIP&&lsGet('we2_install_closed')!=='1')h='<div class="card inst" id="inst"><p class="big">📲 홈 화면에 넣어 두세요</p><p class="sub">한 번만 넣어 두면, 다음부터는 휴대폰 화면의 아이콘을 눌러 바로 열 수 있어요.</p><button type="button" class="go" id="instb">홈 화면에 추가</button><button type="button" class="instc" id="instc">닫기</button></div>';
+ else if(isIOSSafari()&&lsGet('we2_ios_guide_closed')!=='1')h='<div class="card inst" id="inst"><p class="big">📲 홈 화면에 넣는 방법</p><p class="sub">아이폰·아이패드(사파리)에서는 이렇게 해 주세요.</p><ol class="inst-steps"><li>화면 아래쪽(아이패드는 위쪽)의 공유 버튼 '+SHARE_SVG+' 을 누르세요. 공유 버튼이 안 보이면 오른쪽 아래 「⋯」를 먼저 누르세요.</li><li>목록을 위로 올려 「홈 화면에 추가」를 누르세요.</li><li>오른쪽 위의 「추가」를 누르면 끝이에요.</li></ol><button type="button" class="go" id="instx">닫기</button></div>';
+ if(!h)return;V.insertAdjacentHTML('afterbegin',h);
+ var b=document.getElementById('instb');if(b)b.onclick=function(){var d=DIP;if(!d)return;DIP=null;try{d.prompt();}catch(e){}Promise.resolve(d.userChoice).then(function(r){if(r&&r.outcome==='accepted')INSTALLED=true;instCard();},function(){instCard();});};
+ var cl=document.getElementById('instc');if(cl)cl.onclick=function(){lsSet('we2_install_closed','1');instCard();};
+ var x=document.getElementById('instx');if(x)x.onclick=function(){lsSet('we2_ios_guide_closed','1');instCard();};}
+var homeBase=home;home=function(){homeBase();instCard();};
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();DIP=e;instCard();});
+window.addEventListener('appinstalled',function(){INSTALLED=true;DIP=null;instCard();});
+instCard();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(function(){});
 })();

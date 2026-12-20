@@ -49,3 +49,5 @@ html.adult .bottom a{font-size:26px}html.adult .bottom a span{font-size:16px}
 u.mk{text-decoration:underline 2px var(--acc);text-underline-offset:3px}
 .mkb{display:inline-block;min-width:26px;text-align:center;background:#FCEBDB;color:var(--acc);border-radius:6px;padding:0 4px;font-weight:700}
 .wd{display:inline-block;width:auto;margin:2px 4px 2px 0;padding-left:14px;padding-right:14px}
+.inst .big{font-size:21px}.inst-steps{margin:8px 0 4px;padding-left:1.4em;font-size:18px;line-height:1.75}.inst-steps li{margin:4px 0}.inst .shr{vertical-align:-6px;color:#0a84ff}
+.instc{display:block;width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font-size:17px;margin:4px 0}
