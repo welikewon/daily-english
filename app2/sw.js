@@ -1,14 +1,3 @@
-/* app 2 offline shell. Cache names start with we2-shell- so the 업그레이드 button can drop them (progress lives in localStorage, never here). */
-var V='we2-shell-20261220l',SHELL=['./','index.html','app2.js','app2.css','content2.js','manifest.webmanifest','index_general.html','content2_general.js','manifest_general.webmanifest','../shared/upgrade.js','loops2.js','restart2.js','tr.html','tr2.js','tr2.css','../app/interp.js','../app/live.js','../app/app.css','../style.css','../app/apple-touch-icon.png','tools2.js','tools3.js','tools.html','tools2p.js','../app.js','../app/content.js','../app/talk.js','../app/stuck.js','../app/call.js'];
-self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(SHELL.map(function(u){return new Request(u,{cache:'reload'});}));}).then(function(){return self.skipWaiting();}));});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('we2-shell-')===0&&k!==V;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
-/* sound: from the Day caches this app downloaded (we2-day-NNN), with byte ranges for iPhone; else the network */
-function ranged(req,resp){var rg=req.headers.get('range');if(!rg)return resp;
- return resp.arrayBuffer().then(function(buf){var m=/bytes=(\d*)-(\d*)/.exec(rg)||[],n=buf.byteLength,s=m[1]?+m[1]:0,e=m[2]?Math.min(+m[2],n-1):n-1;if(!m[1]&&m[2]){s=Math.max(0,n-(+m[2]));e=n-1;}
-  return new Response(buf.slice(s,e+1),{status:206,statusText:'Partial Content',headers:{'Content-Type':resp.headers.get('Content-Type')||'audio/mpeg','Content-Range':'bytes '+s+'-'+e+'/'+n,'Content-Length':String(e-s+1),'Accept-Ranges':'bytes'}});});}
-function dayHit(url){return caches.keys().then(function(ks){ks=ks.filter(function(k){return k.indexOf('we2-day-')===0;});var i=0;function nx(){if(i>=ks.length)return null;return caches.open(ks[i++]).then(function(c){return c.match(url,{ignoreSearch:true,ignoreVary:true});}).then(function(h){return h||nx();});}return nx();});}
-self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;var u=new URL(r.url);if(u.origin!==location.origin)return;
- if(/\/audio\/.+\.mp3$/.test(u.pathname)){e.respondWith(dayHit(u.origin+u.pathname).then(function(h){return h?ranged(r,h):fetch(r);}));return;}
- if(r.mode==='navigate'){var pg=/index_general\.html$/.test(u.pathname)?'index_general.html':/\/tr\.html$/.test(u.pathname)?'tr.html':/\/tools\.html$/.test(u.pathname)?'tools.html':'index.html';e.respondWith(fetch(r).catch(function(){return caches.open(V).then(function(c){return c.match(pg);});}));return;}
- /* only this app's own cache (book 1 keeps its own copies of the shared files) */
- e.respondWith(caches.open(V).then(function(c){return c.match(r,{ignoreSearch:true});}).then(function(h){return h||fetch(r);}));});
+/* app 2 moved into the one app: this worker clears its old cache and removes itself */
+self.addEventListener('install',function(){self.skipWaiting();});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(K){return Promise.all(K.filter(function(k){return /we2|app2/i.test(k);}).map(function(k){return caches.delete(k);}));}).then(function(){return self.registration.unregister();}).then(function(){return self.clients.matchAll();}).then(function(C){C.forEach(function(c){try{c.navigate(c.url);}catch(e){}});}));});

@@ -1,0 +1,1 @@
+{"key": "bbb5dd64302f", "text": "I'll make the bed.", "tts_text": "I'll make the bed.", "voice": "af_heart", "rate": "+0%", "engine": "kokoro", "dur": 1.65, "words": [[0.325, 0.463, "I'll"], [0.463, 0.675, "make"], [0.675, 0.775, "the"], [0.775, 1.375, "bed"], [1.375, 1.55, "."]], "chunks": [[0.0, 0.463], [0.423, 0.675], [0.635, 1.65]], "blocks": ["I'll", "make", "the bed."]}

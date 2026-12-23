@@ -204,7 +204,7 @@ html.bigtext .atop>.hbtn:first-child+.k{visibility:hidden}
 .dramaslot .dramago{display:block;margin:8px 0;text-align:center;min-height:56px}.dramaslot .dramago small{display:block;font-size:13px;font-weight:400}
 .dsp{display:flex;gap:4px;margin:8px 0}.dsp button{flex:1;min-height:52px;border-radius:12px;border:2px solid #1F3A5F;background:#fff;color:#1F3A5F;font-weight:800;font-size:15px}.dsp button.on{background:#1F3A5F;color:#fff}.dsp small{display:block;font-size:11px;font-weight:400}
 .dl{position:relative;padding:10px 56px 10px 8px;border-top:1px solid #eee}.dl.me{background:#f3faf5}.dl.on{background:#fff6d6}.dl .who{font-size:12px;color:#667}.dl .en{font-size:19px;font-weight:700}
-.dl .dh{display:none;margin-top:4px}.dlines.drama .dl .dh{display:block}.dl .hk{color:#8a4b00;font-weight:700}.dl .sp{font-size:15px;color:#335}.dl .reds .red{display:inline-block;margin:3px 4px 0 0;padding:2px 8px;border-radius:10px;background:#eef3fb;font-size:13px}
+.dl .dh{display:none;margin-top:4px}.dl.hkon .dh{display:block}.dl .hkb{font-size:15px;min-height:44px}.dl .hk{color:#8a4b00;font-weight:700}.dl .sp{font-size:15px;color:#335}.dl .reds .red{display:inline-block;margin:3px 4px 0 0;padding:2px 8px;border-radius:10px;background:#eef3fb;font-size:13px}
 .dl .dplay{position:absolute;right:4px;top:10px;min-width:48px;min-height:48px;border-radius:24px;border:0;background:#1F3A5F;color:#fff;font-size:18px}
 .ddrill .dqt{font-size:20px;font-weight:700;margin:10px 0}.ddrill .dch{display:block;width:100%;min-height:52px;margin:6px 0;border-radius:12px;border:2px solid #c9d3e3;background:#fff;font-size:17px}.ddrill .dch.ok{border-color:#1e8e3e;background:#e6f4ea}.ddrill .dch.no{border-color:#c0392b;background:#fdecea}
 
@@ -237,7 +237,52 @@ a.go.lplink small{display:block;font-size:13px;font-weight:600}
 /* Report a mistake (trend #11) */ .repc summary{font-weight:800;color:#1F3A5F;min-height:48px;display:flex;align-items:center;cursor:pointer}.repc select,.repc textarea{width:100%;font-size:17px;margin:6px 0;padding:8px;border:2px solid #C9D8F2;border-radius:10px;box-sizing:border-box}.repc select{min-height:48px}.repi .sbtn{min-height:44px}
 /* Guess first (trend #2), My day (trend #7) */ .gft{margin-left:8px;font-weight:800;color:#C62828;font-size:18px}.gfo{text-align:left}.gfo:disabled{opacity:.55}.gfo.tsright{opacity:1;background:#E8F5E9;border-color:#2E7D32;color:#1B5E20}.gfo.tswrong{opacity:1;background:#FFEBEE;border-color:#C62828}.mycard summary{font-weight:800;color:#1F3A5F;min-height:48px;display:flex;align-items:center;cursor:pointer}.myt{font-size:30px;font-weight:900;color:#1F3A5F;margin:6px 0}
 /* A+/A++ at 360px: sentence buttons wrap; home title moves under the header buttons */ html.bigtext .sab{flex-wrap:wrap}html.bigtext .sab button{white-space:normal;flex:1 1 auto;min-width:0}html.bigtext .atop:not(:has(.aback))>.k{padding-right:0;padding-top:62px;min-height:0}
-/* A++ chunk chips wrap inside the box (r1 NIT 12.03-1) */ html.bigtext .chips{flex-wrap:wrap}html.bigtext .chips .ch{white-space:normal;max-width:100%;box-sizing:border-box}html.bigtext .chips .ch b,html.bigtext .chips .ch i{white-space:normal;overflow-wrap:anywhere}
+/* A++ chunk chips wrap inside the box */ html.bigtext .chips{flex-wrap:wrap}html.bigtext .chips .ch{white-space:normal;max-width:100%;box-sizing:border-box}html.bigtext .chips .ch b,html.bigtext .chips .ch i{white-space:normal;overflow-wrap:anywhere}
+/* trends #3 START+END, #4 Tricky pairs, #6 Why (12.03-2) */ .csrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.csc{display:inline-flex;flex-direction:column;align-items:center;min-height:48px;padding:6px 12px;border-radius:10px;border:2px solid #b9c6dd;background:#fff;font-size:18px;font-weight:700;color:#1F3A5F}.csc small{font-size:12px;font-weight:600;color:#57606A}.csc.act{background:#1F3A5F;color:#fff;border-color:#1F3A5F}.csc.act small{color:#dfe7f5}.csout{min-height:24px;font-size:17px}.whybl{display:flex;flex-direction:column;gap:6px;margin:6px 0}.whyb small{display:block;font-size:15px;color:#9A6700}.whyhint{background:#FFF8E5;border-radius:8px;padding:6px 8px;margin-top:6px}.pro{flex:1 1 40%;font-size:19px;font-weight:800}.pro.tsright{background:#E8F5E9;border-color:#2E7D32;color:#1B5E20}.pro.tswrong{background:#FFEBEE;border-color:#C62828}.pro:disabled{opacity:.6}.pro.tsright:disabled,.pro.tswrong:disabled{opacity:1}html.bigtext .csc{white-space:normal;max-width:100%}
+/* batch3: dark mode, ladder blocks, role-play, finish date, own version */
+html.dark{color-scheme:dark}
+html.dark body{background:#14161a;color:#e8e8ea}
+html.dark .card,html.dark .setc,html.dark details.card{background:#1f2228;color:#e8e8ea;border-color:#3a3f47}
+html.dark .n2,html.dark .sub,html.dark small{color:#b9bdc6}
+html.dark a{color:#8cc4ff}
+html.dark .big2{background:#2a2e35;color:#f0f0f2;border-color:#4a505a}
+html.dark .atop{background:#1b1e23}
+html.dark .olc,html.dark .ch,html.dark .fdchip,html.dark .csc{background:#2a2e35;color:#f0f0f2}
+html.dark .dl.on{background:#2f3a2a}
+.olblk{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px 6px;border-radius:10px;margin:2px 4px 2px 0;position:relative}
+.olbs{background:#fff2cc;box-shadow:inset 0 0 0 2px #e0a800}
+.olbe{background:#dcecff;box-shadow:inset 0 0 0 2px #3a7bd5}
+html.dark .olbs{background:#3d3410;box-shadow:inset 0 0 0 2px #e0b42a}
+html.dark .olbe{background:#14304f;box-shadow:inset 0 0 0 2px #6aa6ff}
+.olblk::before{content:attr(data-l);position:absolute;top:-9px;left:6px;font-size:10px;font-weight:700;letter-spacing:.04em;color:#555}
+html.dark .olblk::before{color:#c9ccd3}
+.drp{margin:10px 0;display:flex;flex-wrap:wrap;gap:6px}
+.drp .n2{flex-basis:100%}
+.drpb{white-space:normal}
+.dl.myturn{outline:3px dashed #e0a800;background:#fff8e1}
+html.dark .dl.myturn{background:#3d3410}
+.dl.myturn::after{content:"🗣 내 차례 · Your turn";display:block;font-weight:700;color:#a66f00;margin-top:4px}
+html.dark .dl.myturn::after{color:#ffd166}
+.findate{margin-top:6px;font-size:.92em}
+.fdot{font-size:1.4em;font-weight:700;margin:8px 0}
+/* Today's path + More */
+.path .pathl{margin:6px 0 10px 1.3em;padding:0}.path .pathl li{margin:4px 0}.path .pathl li.done{opacity:.6}.path .pathl li.nowp{font-weight:700}.path .pathgo{width:100%}
+.more>summary{cursor:pointer;font-weight:700;padding:6px 0;min-height:44px;list-style-position:inside}
+/* grammarflow M1 course map */
+.cmchip{display:inline-block;margin:4px 0 8px;padding:6px 12px;border-radius:16px;background:#eef4ff;color:#1E63C6;font-weight:700;text-decoration:none;min-height:32px}
+.cmsub{color:#888}.cmdays{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.cmd{display:inline-block;min-width:40px;min-height:40px;line-height:40px;text-align:center;border-radius:8px;background:#f1f1f1;color:#222;text-decoration:none}.cmd.done{background:#dff3e4}.cmd.now{outline:3px solid #1E63C6;font-weight:700}.cmd.off{opacity:.45}
+.cmex{margin-top:6px}.cmblk{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.cmfocus{outline:3px solid #1E63C6}.cmq{margin:4px 0}
+body.dark .cmchip{background:#1d2a44;color:#9cc2ff}body.dark .cmd{background:#2a2a2a;color:#eee}body.dark .cmd.done{background:#1f3a27}
+@media print{#pbar,.atop a,.cmprint,.cmlink,header .hbtn,.ibar{display:none!important}.cmb,.cmcp{break-inside:avoid;box-shadow:none;border:1px solid #999}.cmd{border:1px solid #bbb;background:#fff!important;color:#000!important}}
+.cmk{display:inline-flex;flex-direction:column;padding:4px 8px;border:2px solid #1E63C6;border-radius:10px}.cmk small{color:#666;font-size:13px}body.dark .cmk small{color:#bbb}
+/* grammarflow M2 my 1-minute talk */
+.mtcue{margin:8px 0}.mthint{font-size:20px;margin:8px 0;color:#1E63C6}.mtmodel{margin-top:10px;padding-top:8px;border-top:1px dashed #bbb}.mtall li{margin:6px 0}.mttime{text-align:center;font-size:44px;font-weight:700;margin:12px 0}.mtlink small{display:block}body.dark .mthint{color:#9cc2ff}
+/* grammarflow S1 small words */
+.swp{font-size:22px;font-weight:700;color:#1E63C6}.swgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.swi{margin:0;text-align:center}.swa{font-size:32px}body.dark .swp{color:#9cc2ff}
+/* sec10 careful -> everyday */
+.cecard .ceplay{margin-top:8px}.cecard .hk{color:#8a4b00;font-weight:700}.cehk{margin-top:6px}body.dark .cecard .hk{color:#ffb35c}
+/* 한글 도움: sound-walk Hangul hints hidden until the button */
+#dsnd .rk{display:none}#dsnd.hkon .rk{display:inline}
 
 #stuck{position:fixed;inset:0;z-index:40;background:#F4F6FA;overflow:auto;padding:12px 12px 110px;font-size:18px}
 #stuck .shead{display:flex;justify-content:space-between;align-items:center;font-size:22px;position:sticky;top:-12px;background:#F4F6FA;padding:8px 0;z-index:1}

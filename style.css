@@ -29,7 +29,7 @@ nav.bar button.big{font-size:22px;min-height:60px}
 .ch{display:inline-flex;flex-direction:column;align-items:center;border:1.5px solid;border-radius:8px;padding:2px 7px;font-size:18px;font-weight:600;line-height:1.25}
 .ch small{font-size:18px;font-weight:700;letter-spacing:.02em}
 .ch.play{outline:3px solid var(--gold)}
-.s-WHO{background:#E3EDFB;border-color:#1E63C6;color:#1b1b22}.s-WHO small{color:#1E63C6}.s-DO{background:#FBE5EB;border-color:#C62F55;color:#1b1b22}.s-DO small{color:#C62F55}.s-WHAT{background:#E1F3E7;border-color:#1F8A45;color:#1b1b22}.s-WHAT small{color:#1F8A45}.s-WHERE{background:#FCEBDB;border-color:#C25E0E;color:#1b1b22}.s-WHERE small{color:#C25E0E}.s-WHEN{background:#EEE7F8;border-color:#6A3FB5;color:#1b1b22}.s-WHEN small{color:#6A3FB5}.s-HOW{background:#DDF1F1;border-color:#0F7C7C;color:#1b1b22}.s-HOW small{color:#0F7C7C}.s-WHY{background:#F6EFD6;border-color:#8A6A00;color:#1b1b22}.s-WHY small{color:#8A6A00}.s-OTHER{background:#ECEEF2;border-color:#5B6270;color:#1b1b22}.s-OTHER small{color:#5B6270}
+.s-WHO{background:#E3EDFB;border-color:#1E63C6;color:#1b1b22}.s-WHO small{color:#1E63C6}.s-DO{background:#FBE5EB;border-color:#C62F55;color:#1b1b22}.s-DO small{color:#C62F55}.s-WHAT{background:#E1F3E7;border-color:#1F8A45;color:#1b1b22}.s-WHAT small{color:#1F8A45}.s-WHERE{background:#FCEBDB;border-color:#C25E0E;color:#1b1b22}.s-WHERE small{color:#C25E0E}.s-WHEN{background:#EEE7F8;border-color:#6A3FB5;color:#1b1b22}.s-WHEN small{color:#6A3FB5}.s-HOW{background:#DDF1F1;border-color:#0F7C7C;color:#1b1b22}.s-HOW small{color:#0F7C7C}.s-WHY{background:#F6EFD6;border-color:#8A6A00;color:#1b1b22}.s-WHY small{color:#8A6A00}.s-OTHER{background:#ECEEF2;border-color:#5B6270;color:#1b1b22}.s-OTHER small{color:#5B6270}.s-ANS{background:#E3F0E8;border-color:#4E7D62;color:#1b1b22}.s-ANS small{color:#4E7D62}.s-PLAIN{background:#F2F2F2;border-color:#8A8A8A;color:#1b1b22}.s-PLAIN small{color:#8A8A8A}
 .ko{margin:4px 0 0 32px;font-size:18px;color:#40404c} .ko .c{color:#57606f} .ko .n2{color:#888;font-size:18px}
 .hideko .ko{display:none}
 .ctl{margin:6px 0 0 32px;display:flex;gap:6px;flex-wrap:wrap} .ctl button{padding:4px 10px;font-size:18px}
@@ -50,7 +50,7 @@ nav.bar button.big{font-size:22px;min-height:60px}
 .motto{background:var(--gold);color:var(--navy);font-weight:800;border-radius:10px;padding:8px 12px;margin-top:10px;display:inline-block}
 .legend{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0} .legend .ch{font-size:18px}
 footer{text-align:center;color:#888;font-size:18px;padding:20px 10px}
-/* phone toolbar (owner 2026-12-16): one compact row, extras under ⋯, only the playing button while playing; items clear the sticky bar */
+/* phone toolbar: one compact row, extras under ⋯, only the playing button while playing; items clear the sticky bar */
 nav.bar .bmore{display:contents} nav.bar .btog{display:none}
 .sent,.snd-i,.try,.step,.flip,.vb,.ln,.sait,.card{scroll-margin-top:72px}
 @media (max-width:600px){

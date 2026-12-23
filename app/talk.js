@@ -127,7 +127,11 @@ T.warmup.forEach(function(w,i){var c=el('div','card wu');c.innerHTML='<div class
  var lb=el('button','lis','👂 듣기 · Listen');lb.onclick=function(){dePlay(w.audio,{rate:rateOf(),label:'👂 듣기 · Listen',btn:lb});};c.appendChild(lb);
  var cw=el('div','cmpw');c.appendChild(talkBox({target:w.en,onDone:function(h){if(h==null){cw.innerHTML='<span class="n2">괜찮아요. 다음에 다시 해 봐요.</span>';log('warmup',w.en,null,null);return;}var r=colour(w.en,h);
    cw.innerHTML=r.html+'<div class="n2">초록=맞음 · 노랑=비슷함 · 빨강=다시 들어 보기</div>';log('warmup',w.en,h,r.score);}}));
- c.appendChild(cw);c.appendChild(recBox(w.audio));if(w.tip_ko)c.appendChild(el('div','tip','💡 '+esc(w.tip_ko)));$('#warm').appendChild(c);});
+ c.appendChild(cw);c.appendChild(recBox(w.audio));if(w.tip_ko)c.appendChild(el('div','tip','💡 '+esc(w.tip_ko)));
+ /* 한글 도움 (rule 12-04): ko_sound hidden first; the button appears after the learner has used the card's listen/record buttons; off in Settings */
+ if(w.ko_sound&&localStorage.getItem('de100hk')!=='off'){var hw=el('div','hkw');hw.hidden=true;hw.innerHTML='<button class="nolink hkb">🔤 한글 도움 · Sound help</button><div class="tip hks" hidden>🔈 '+esc(w.ko_sound)+'</div>';c.appendChild(hw);hw.querySelector('.hkb').onclick=function(){var s=hw.querySelector('.hks');s.hidden=!s.hidden;};
+  c.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&!b.classList.contains('hkb'))hw.hidden=false;});}
+ $('#warm').appendChild(c);});
 /* role-swap dialogue */
 function dialogue(me){var box=$('#dlg'),L=T.dialogue.lines;box.innerHTML='';
  box.appendChild(el('div','n2 rolehd','내 역할: <b>'+esc(me)+'</b> · 상대 대사는 소리로 나와요.'));
